@@ -57,6 +57,17 @@ Designed for seamless integration with CommunityToolkit.Mvvm, WPF, WinUI, and Av
 ```xml
 <PackageReference Include="DeepExtensions" Version="0.5.0" PrivateAssets="all" />
 ```
+* On: error CS0757: A partial method may not have multiple implementing declarations
+
+Use:
+```cs
+partial void OnPropertyNameChanged(string oldValue, string newValue)
+```
+instead of:
+```cs
+partial void OnPropertyNameChanged(string oldValue)
+```
+ 
 ## DeepCopy
 
 Generates code for deep copy.
