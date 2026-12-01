@@ -13,6 +13,8 @@ partial class DeepExtensionsGenerator
         NullableReference,
         Value,
 
+        Special, // TODO find a better name
+
         // for map only
         ConverterFunc, 
         ConverterClass
@@ -20,6 +22,49 @@ partial class DeepExtensionsGenerator
 
     private TypeClass ClassifyPropertyType(IPropertySymbol prop, bool isMap = false)
     {
+        // gives the complete list to the next view model and not each separately
+        if (prop.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapListPropertyAttribute)))
+        {
+            return TypeClass.Special;
+        }
+
+        ////////////////////
+        //if (attributeSymbol is not null)
+        //{
+            // Passendes Attribut auf dem PropertySymbol suchen
+        AttributeData? attributeData = prop.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapPropertyAttribute));
+        if (attributeData is not null)
+        {
+            // In NamedArguments nach "Converter" suchen und prüfen, ob der Wert nicht null ist
+            bool hasNonNullConverter = attributeData.NamedArguments.Any(arg => arg.Key == "Converter" && !arg.Value.IsNull);
+            if (hasNonNullConverter)
+            {
+                return TypeClass.ConverterFunc;
+            }
+
+            hasNonNullConverter = attributeData.NamedArguments.Any(arg => arg.Key == "ConverterType" && !arg.Value.IsNull);
+            if (hasNonNullConverter)
+            {
+                return TypeClass.ConverterClass;
+            }
+
+            //// Optional: Falls du direkt das ITypedSymbol / INamedTypeSymbol des Converters brauchst:
+            //TypedConstant converterArg = attributeData.NamedArguments.FirstOrDefault(arg => arg.Key == "Converter").Value;
+
+            //if (!converterArg.IsNull && converterArg.Value is INamedTypeSymbol converterTypeSymbol)
+            //{
+            //    // Converter ist gesetzt und kein null!
+            //}
+        }
+        
+
+
+
+
+
+        //////////////
+
+
         ITypeSymbol typeSymbol = prop.Type;
         
         // array data type
