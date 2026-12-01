@@ -24,11 +24,21 @@ partial class DeepExtensionsGenerator
         
         foreach (var p in propertyList)
         {
-            var propAttr = GetAttribute(p.Prop, DeepMapPropertyAttribute);
+            var propAttr = GetAttribute(p.Prop, DeepMapListPropertyAttribute);
             if (propAttr != null)
             {
                 PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
+                propertyData.DataType = DataType.Special;
                 sb.AppendLine(CreateMapConstructorLine(propertyData));
+            }
+            else
+            {
+                propAttr = GetAttribute(p.Prop, DeepMapPropertyAttribute);
+                if (propAttr != null)
+                {
+                    PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
+                    sb.AppendLine(CreateMapConstructorLine(propertyData));
+                }
             }
         }
 
@@ -43,11 +53,21 @@ partial class DeepExtensionsGenerator
 
         foreach (var p in propertyList)
         {
-            var propAttr = GetAttribute(p.Prop, DeepMapPropertyAttribute);
+            var propAttr = GetAttribute(p.Prop, DeepMapListPropertyAttribute);
             if (propAttr != null)
             {
                 PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
+                propertyData.DataType = DataType.Special;
                 sb.AppendLine(CreateMapSetterMethods(propertyData));
+            }
+            else
+            {
+                propAttr = GetAttribute(p.Prop, DeepMapPropertyAttribute);
+                if (propAttr != null)
+                {
+                    PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
+                    sb.AppendLine(CreateMapSetterMethods(propertyData));
+                }
             }
         }
     }
@@ -116,8 +136,49 @@ partial class DeepExtensionsGenerator
                                 }   
                             }
                          """,
-                DataType.ModelList =>
+                DataType.Special =>
                     $$"""
+                             private void On{{propertyData.ViewModelPropertyName}}CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+                             {
+                                 switch (e.Action)
+                                 {
+                                 case System.Collections.Specialized.NotifyCollectionChangedAction.Add when e.NewItems != null:
+                                     int index = e.NewStartingIndex;
+                                     foreach ({{propertyData.ViewModelPropertyType}} vm in e.NewItems)
+                                     {
+                                         Model.Insert(index++, vm.Model);
+                                     }
+                                     break;
+                                 case System.Collections.Specialized.NotifyCollectionChangedAction.Remove when e.OldItems != null:
+                                     foreach ({{propertyData.ViewModelPropertyType}} vm in e.OldItems)
+                                     {
+                                          Model.Remove(vm.Model);
+                                     }
+                                     break;
+                                 case System.Collections.Specialized.NotifyCollectionChangedAction.Move:
+                                     var modelToMove =  Model[e.OldStartingIndex];
+                                     Model.RemoveAt(e.OldStartingIndex);
+                                     Model.Insert(e.NewStartingIndex, modelToMove);
+                                     break;
+                                 case System.Collections.Specialized.NotifyCollectionChangedAction.Replace when e.NewItems != null:
+                                     int replaceIndex = e.NewStartingIndex;
+                                     foreach ({{propertyData.ViewModelPropertyType}} vm in e.NewItems)
+                                     {
+                                         Model[replaceIndex++] = vm.Model;
+                                     }
+                                     break;
+                                 case System.Collections.Specialized.NotifyCollectionChangedAction.Reset:
+                                     Model.Clear();
+                                     foreach ({{propertyData.ViewModelPropertyType}} vm in {{propertyData.ViewModelPropertyName}})
+                                     {
+                                         Model.Add(vm.Model);
+                                     }
+                                     break;
+                                 }   
+                             }
+                        """,
+                DataType.ModelList =>
+                        $$"""
                              private void On{{propertyData.ViewModelPropertyName}}CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
                              {
                                 Model.{{propertyData.ModelPropertyName}} ??= [];
@@ -180,7 +241,7 @@ partial class DeepExtensionsGenerator
 
     public string CreateMapConstructorLine(PropertyData propertyData)
     {
-        return $"        // {propertyData.DataType}: vmName: {propertyData.ViewModelPropertyName} vmType: {propertyData.ViewModelPropertyType.TrimEnd('?')} mName: {propertyData.ModelPropertyName} mType: {propertyData.ModelPropertyType.TrimEnd('?')} converter: {propertyData.Converter}\r\n" +
+        return //$"        // {propertyData.DataType}: vmName: {propertyData.ViewModelPropertyName} vmType: {propertyData.ViewModelPropertyType.TrimEnd('?')} mName: {propertyData.ModelPropertyName} mType: {propertyData.ModelPropertyType.TrimEnd('?')} converter: {propertyData.Converter}\r\n" +
             propertyData.DataType switch
             {
                 DataType.Error => string.Empty,
@@ -193,8 +254,13 @@ partial class DeepExtensionsGenerator
                                 {{propertyData.ViewModelPropertyName}} = [.. model.{{propertyData.ModelPropertyName}}];
                                 {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
                         """,
-                DataType.ModelList =>
+                DataType.Special =>
                     $$"""
+                                {{propertyData.ViewModelPropertyName}} = [.. (model ?? []).Select(m => new {{propertyData.ViewModelPropertyType.TrimEnd('?')}}(m))];
+                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
+                        """,
+                DataType.ModelList =>
+                      $$"""
                                 {{propertyData.ViewModelPropertyName}} = [.. (model.{{propertyData.ModelPropertyName}} ?? []).Select(m => new {{propertyData.ViewModelPropertyType.TrimEnd('?')}}(m))];
                                 {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
                         """,
@@ -206,7 +272,7 @@ partial class DeepExtensionsGenerator
             };
     }
 
-    public enum DataType { Error, Simple, Model, List, ModelList, ConverterFunc, ConverterClass }
+    public enum DataType { Error, Simple, Model, List, Special, ModelList, ConverterFunc, ConverterClass }
 
     public DataType GetDataType(IPropertySymbol prop, AttributeData propAttr)
     {
