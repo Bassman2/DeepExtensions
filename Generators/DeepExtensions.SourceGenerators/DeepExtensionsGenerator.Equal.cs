@@ -6,17 +6,33 @@ partial class DeepExtensionsGenerator
     {
         sb.Append(
             $$"""
+
                 #region Deep Equal
 
-                public bool IsDeepEqual({{cl.Name}} other)
+                public bool IsDeepEqual({{cl.Name}}? other) 
+                    => IsDeepEqual(other, new HashSet<ReferencePair>());
+
+                public bool IsDeepEqual({{cl.Name}}? other, HashSet<ReferencePair>? visited)
                 {
+                    if (ReferenceEquals(this, other)) return true;
+                    if (other is null) return false;
+
+                    if (visited is not null && !visited.Add(new ReferencePair(this, other)))
+                        return true;
+
+                    return IsDeepEqualCore(other, visited);
+                }
+
+                protected bool IsDeepEqualCore({{cl.Name}}? other, HashSet<ReferencePair>? visited)
+                {           
                     return 
                         other is not null &&
 
             """);
+
         if (hasLocalBaseClass)
         {
-            sb.AppendLine($"            base.IsDeepEqual(other) &&");
+            sb.AppendLine($"            base.IsDeepEqualCore(other, visited) &&");
         }
 
         foreach (var p in LoopOverProperties(cl, DeepCopyIgnoreAttribute))
