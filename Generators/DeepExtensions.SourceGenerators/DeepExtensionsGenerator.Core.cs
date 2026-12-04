@@ -9,7 +9,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        context.RegisterPostInitializationOutput(postInitializationContext => CreateAttributes(postInitializationContext));
+        //context.RegisterPostInitializationOutput(postInitializationContext => CreateAttributes(postInitializationContext));
 
         var provider = context.SyntaxProvider.CreateSyntaxProvider(
                 predicate: static (node, _) => IsSyntaxTargetForGeneration(node),           //node is ClassDeclarationSyntax || node is EnumDeclarationSyntax,

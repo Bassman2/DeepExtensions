@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Generators/">
+    <Project Path="DeepExtensions/DeepExtensions.csproj" Id="7ad5fada-2ef1-4547-8cdd-6ba381033eab" />
     <Project Path="Generators/DeepExtensions.SourceGenerators/DeepExtensions.SourceGenerators.csproj" />
   </Folder>
   <Folder Name="/Tests/">
