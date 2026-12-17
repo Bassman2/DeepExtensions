@@ -13,6 +13,6 @@ namespace DeepExtensions
             ModelPropertyName = modelPropertyName;
         }
 
-        public string ModelPropertyName { get; } = null;
+        public string? ModelPropertyName { get; } = null;
     }
 }

@@ -13,9 +13,9 @@ namespace DeepExtensions
             ModelPropertyName = modelPropertyName;
         }
 
-        public string ModelPropertyName { get; } = null;
-        public string Converter { get; set; } = null;
-        public Type ConverterType { get; set; } = null;
+        public string? ModelPropertyName { get; } = null;
+        public string? Converter { get; set; } = null;
+        public Type? ConverterType { get; set; } = null;
 
     }
 }
