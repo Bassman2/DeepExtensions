@@ -20,10 +20,12 @@ partial class DeepExtensionsGenerator
     private const string DeepMapAttributeName = "DeepExtensions.DeepMapAttribute";
     private const string DeepMapIgnoreAttributeName = "DeepExtensions.DeepMapIgnoreAttribute";
     private const string DeepMapPropertyAttributeName = "DeepExtensions.DeepMapPropertyAttribute";
+    private const string DeepMapListPropertyAttributeName = "DeepExtensions.DeepMapListPropertyAttribute";
 
     private INamedTypeSymbol DeepMapAttribute = null!;
     private INamedTypeSymbol DeepMapIgnoreAttribute = null!;
     private INamedTypeSymbol DeepMapPropertyAttribute = null!;
+    private INamedTypeSymbol DeepMapListPropertyAttribute = null!;
 
     protected void CreateAttributeSymbols(Compilation compilation)
     {
@@ -34,6 +36,7 @@ partial class DeepExtensionsGenerator
         DeepMapAttribute = compilation.GetTypeByMetadataName(DeepMapAttributeName)!;
         DeepMapIgnoreAttribute = compilation.GetTypeByMetadataName(DeepMapIgnoreAttributeName)!;
         DeepMapPropertyAttribute = compilation.GetTypeByMetadataName(DeepMapPropertyAttributeName)!;
+        DeepMapListPropertyAttribute = compilation.GetTypeByMetadataName(DeepMapListPropertyAttributeName)!;
     }
 
     protected void CreateAttributes(IncrementalGeneratorPostInitializationContext context)
@@ -89,6 +92,20 @@ partial class DeepExtensionsGenerator
             [AttributeUsage(AttributeTargets.Property)]
             public class DeepMapIgnoreAttribute(): Attribute
             { }
+
+            [AttributeUsage(AttributeTargets.Property)]
+            public class DeepMapListPropertyAttribute: Attribute
+            { 
+                public DeepMapListPropertyAttribute()
+                { }
+            
+                public DeepMapListPropertyAttribute(string modelPropertyName)
+                {
+                    ModelPropertyName = modelPropertyName;
+                }
+            
+                public string? ModelPropertyName { get; } = null; 
+            }
 
             public interface IDeepCopy<T>
             {
