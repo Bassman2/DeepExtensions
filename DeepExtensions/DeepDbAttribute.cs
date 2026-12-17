@@ -9,7 +9,7 @@ namespace DeepExtensions
     [AttributeUsage(AttributeTargets.Property)]
     public class DeepDbPropertyAttribute : Attribute
     {
-        public DeepDbPropertyAttribute(string name) { }
+        public DeepDbPropertyAttribute(string _) { }
         public LdapSource Source { get; set; } = LdapSource.Attribute;
         public string? Converter { get; set; } = null;
     }
@@ -17,7 +17,7 @@ namespace DeepExtensions
     [AttributeUsage(AttributeTargets.Property)]
     public class DeepDbIgnoreAttribute : Attribute
     {
-        public DeepDbIgnoreAttribute(string name) { }
+        public DeepDbIgnoreAttribute(string _) { }
     }
 
     [AttributeUsage(AttributeTargets.Property, Inherited = true)]

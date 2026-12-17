@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DeepExtensions
 {
@@ -17,10 +15,10 @@ namespace DeepExtensions
     {
         public DeepLdapPropertyAttribute() { }
 
-        public DeepLdapPropertyAttribute(string name) { }
+        public DeepLdapPropertyAttribute(string _) { }
 
         public LdapSource Source { get; set; } = LdapSource.Attribute;
-        public string Converter { get; set; } = null;
+        public string? Converter { get; set; } = null;
     }
 
     [AttributeUsage(AttributeTargets.Property)]
