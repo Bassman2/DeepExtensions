@@ -39,6 +39,7 @@ partial class DeepExtensionsGenerator
         DeepMapListPropertyAttribute = compilation.GetTypeByMetadataName(DeepMapListPropertyAttributeName)!;
     }
 
+    /*
     protected void CreateAttributes(IncrementalGeneratorPostInitializationContext context)
     {
         context.AddSource($"DeepExtensionsAttributes.g.cs",
@@ -207,5 +208,6 @@ partial class DeepExtensionsGenerator
 
             """);
     }
+    */
 
 }
