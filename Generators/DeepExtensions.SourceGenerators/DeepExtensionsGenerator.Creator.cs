@@ -57,12 +57,29 @@ partial class DeepExtensionsGenerator
         {
             AppendDeepCopy(sb, cl, className, hasLocalBaseClass);
         }
+        if (flags.HasFlag(GenFlags.Ldap))
+        {
+            AppendDeepLdap(sb, cl, className, hasLocalBaseClass);
+        }
+        if (flags.HasFlag(GenFlags.Db))
+        {
+            AppendDeepDb(sb, cl, className, hasLocalBaseClass);
+        }
         if (flags.HasFlag(GenFlags.Equal))
         {
             AppendDeepEqual(sb, cl, className, hasLocalBaseClass);
         }
 
         sb.AppendLine("}");
+
+        if (flags.HasFlag(GenFlags.Ldap))
+        {
+            AppendDeepLdapExtensions(sb, cl, className, hasLocalBaseClass);
+        }
+        if (flags.HasFlag(GenFlags.Db))
+        {
+            AppendDeepDbExtensions(sb, cl, className, hasLocalBaseClass);
+        }
 
         string hintName = cl.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", "").Replace("<", "_").Replace(">", "_");
         AddSource($"{hintName}.g.cs", sb.ToString());
