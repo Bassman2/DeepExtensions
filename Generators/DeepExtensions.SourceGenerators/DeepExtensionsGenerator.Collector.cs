@@ -1,7 +1,7 @@
 ﻿namespace DeepExtensions.SourceGenerators;
 
 [Flags]
-public enum GenFlags { Copy = 1, Equal = 2, Map = 4 };
+public enum GenFlags { Copy = 1, Equal = 2, Ldap = 4, Db = 8, Map = 16 };
 
 public class GenData { public GenFlags Flags = 0; }
 

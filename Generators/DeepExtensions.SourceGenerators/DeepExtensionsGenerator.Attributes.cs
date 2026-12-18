@@ -16,6 +16,26 @@ partial class DeepExtensionsGenerator
     private INamedTypeSymbol DeepEqualAttribute = null!;
     private INamedTypeSymbol DeepEqualIgnoreAttribute = null!;
 
+    // DeepLdap
+    private const string DeepLdapAttributeName = "DeepExtensions.DeepLdapAttribute";
+    private const string DeepLdapPropertyAttributeName = "DeepExtensions.DeepLdapPropertyAttribute";
+    private const string DeepLdapIgnoreAttributeName = "DeepExtensions.DeepLdapIgnoreAttribute";
+
+    private INamedTypeSymbol DeepLdapAttribute = null!;
+    private INamedTypeSymbol DeepLdapPropertyAttribute = null!;
+    private INamedTypeSymbol DeepLdapIgnoreAttribute = null!;
+
+    // DeepDb
+    private const string DeepDbAttributeName = "DeepExtensions.DeepDbAttribute";
+    private const string DeepDbPropertyAttributeName = "DeepExtensions.DeepDbPropertyAttribute";
+    private const string DeepDbIgnoreAttributeName = "DeepExtensions.DeepDbIgnoreAttribute";
+    private const string DeepDbPrimaryKeyAttributeName = "DeepExtensions.DeepDbPrimaryKeyAttribute";
+
+    private INamedTypeSymbol DeepDbAttribute = null!;
+    private INamedTypeSymbol DeepDbPropertyAttribute = null!;
+    private INamedTypeSymbol DeepDbIgnoreAttribute = null!;
+    private INamedTypeSymbol DeepDbPrimaryKeyAttribute = null!;
+
     // DeepMap
     private const string DeepMapAttributeName = "DeepExtensions.DeepMapAttribute";
     private const string DeepMapIgnoreAttributeName = "DeepExtensions.DeepMapIgnoreAttribute";
@@ -31,8 +51,19 @@ partial class DeepExtensionsGenerator
     {
         DeepCopyAttribute = compilation.GetTypeByMetadataName(DeepCopyAttributeName)!;
         DeepCopyIgnoreAttribute = compilation.GetTypeByMetadataName(DeepCopyIgnoreAttributeName)!;
+
         DeepEqualAttribute = compilation.GetTypeByMetadataName(DeepEqualAttributeName)!;
         DeepEqualIgnoreAttribute = compilation.GetTypeByMetadataName(DeepEqualIgnoreAttributeName)!;
+
+        DeepLdapAttribute = compilation.GetTypeByMetadataName(DeepLdapAttributeName)!;
+        DeepLdapPropertyAttribute = compilation.GetTypeByMetadataName(DeepLdapPropertyAttributeName)!;
+        DeepLdapIgnoreAttribute = compilation.GetTypeByMetadataName(DeepLdapIgnoreAttributeName)!;
+
+        DeepDbAttribute = compilation.GetTypeByMetadataName(DeepDbAttributeName)!;
+        DeepDbPropertyAttribute = compilation.GetTypeByMetadataName(DeepDbPropertyAttributeName)!;
+        DeepDbIgnoreAttribute = compilation.GetTypeByMetadataName(DeepDbIgnoreAttributeName)!;
+        DeepDbPrimaryKeyAttribute = compilation.GetTypeByMetadataName(DeepDbPrimaryKeyAttributeName)!;
+
         DeepMapAttribute = compilation.GetTypeByMetadataName(DeepMapAttributeName)!;
         DeepMapIgnoreAttribute = compilation.GetTypeByMetadataName(DeepMapIgnoreAttributeName)!;
         DeepMapPropertyAttribute = compilation.GetTypeByMetadataName(DeepMapPropertyAttributeName)!;
