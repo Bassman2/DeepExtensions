@@ -75,11 +75,11 @@ partial class DeepExtensionsGenerator
             $$"""
                 }
                
-                public static ConfigurationItem FromDataRecord(IDataRecord record)
+                public static {{className}} FromDataRecord(IDataRecord record)
                 {
                     if (record is null) throw new ArgumentNullException(nameof(record));
 
-                    var result = new ConfigurationItem();
+                    var result = new {{className}}();
 
                     for (int i = 0; i < record.FieldCount; i++)
                     {
