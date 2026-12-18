@@ -40,8 +40,22 @@ partial class DeepExtensionsGenerator
             // Suppress warnings about [Obsolete] member usage in generated code.
             #pragma warning disable CS0612, CS0618
             
-            using DeepExtensions;
 
+            """);
+
+        if (flags.HasFlag(GenFlags.Ldap))
+        {
+            AppendDeepLdapUsings(sb);
+        }
+        if (flags.HasFlag(GenFlags.Db))
+        {
+            AppendDeepDbUsings(sb);
+        }
+
+        sb.AppendLine(
+            $$"""
+            using DeepExtensions;
+            
             {{classNamespaceSnippet}}
 
             partial class {{className}} {{interfacesSnippet}}
@@ -121,6 +135,11 @@ partial class DeepExtensionsGenerator
     }
 
     public bool? GetAttributeBoolValue(IPropertySymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is bool val ? val : null;
+    }
+
+    public bool? GetAttributeBoolValue(INamedTypeSymbol obj, INamedTypeSymbol attribute)
     {
         return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is bool val ? val : null;
     }

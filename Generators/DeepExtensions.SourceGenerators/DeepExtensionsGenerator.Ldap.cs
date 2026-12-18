@@ -2,6 +2,17 @@
 
 partial class DeepExtensionsGenerator
 {
+    private void AppendDeepLdapUsings(StringBuilder sb)
+    {
+        sb.AppendLine(
+            $$"""
+            using System.Collections.Generic;
+            using System.Configuration;
+            using System.Text;
+            using System.Xml.Linq;
+            """);
+    }
+
     private void AppendDeepLdap(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.Append(
