@@ -4,7 +4,10 @@ namespace DeepExtensions
 {
     [AttributeUsage(AttributeTargets.Class)]
     public class DeepDbAttribute : Attribute
-    { }
+    {
+        public DeepDbAttribute() { }
+        public DeepDbAttribute(string _) { }    // table name
+    }
 
     [AttributeUsage(AttributeTargets.Property)]
     public class DeepDbPropertyAttribute : Attribute

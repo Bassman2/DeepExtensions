@@ -110,4 +110,19 @@ partial class DeepExtensionsGenerator
         return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute));
     }
 
+    public string? GetAttributeStringValue(IPropertySymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is string val ? val : null;
+    }
+
+    public string? GetAttributeStringValue(INamedTypeSymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is string val ? val : null;
+    }
+
+    public bool? GetAttributeBoolValue(IPropertySymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is bool val ? val : null;
+    }
+
 }

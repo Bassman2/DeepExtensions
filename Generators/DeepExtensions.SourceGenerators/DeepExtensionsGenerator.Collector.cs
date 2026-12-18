@@ -35,6 +35,32 @@ partial class DeepExtensionsGenerator
             RecursiveScan(classCollection, cl, deepEqualIgnoreAttribute, GenFlags.Equal);
         }
 
+        INamedTypeSymbol deepLdapAttribute = Compilation.GetTypeByMetadataName(DeepLdapAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepLdapAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Ldap)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Ldap;
+        }
+
+        INamedTypeSymbol deepDbAttribute = Compilation.GetTypeByMetadataName(DeepDbAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepDbAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Db)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Db;
+        }
+
         INamedTypeSymbol deepMapAttribute = Compilation.GetTypeByMetadataName(DeepMapAttributeName)!;
         foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepMapAttribute))))
         {
