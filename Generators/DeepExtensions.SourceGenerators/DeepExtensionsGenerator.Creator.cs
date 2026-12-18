@@ -85,6 +85,7 @@ partial class DeepExtensionsGenerator
         }
 
         sb.AppendLine("}");
+        sb.AppendLine();
 
         if (flags.HasFlag(GenFlags.Ldap))
         {

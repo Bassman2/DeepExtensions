@@ -10,45 +10,149 @@ partial class DeepExtensionsGenerator
             using System.Configuration;
             using System.Text;
             using System.Xml.Linq;
+            using System.Runtime.CompilerServices;
+            using System.DirectoryServices.Protocols;
             """);
     }
 
     private void AppendDeepLdap(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
+        List<string> ldapAttributesList = [];
+
+        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        {
+            string propertyName = p.PropName;
+            string adName = GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? propertyName;
+            ldapAttributesList.Add(adName);
+        }
+        string ldapAttributes = string.Join(", ", ldapAttributesList.Select(c => $"\"{c}\""));
+
         sb.Append(
             $$"""
-                #region Deep Copy
+                #region Deep Ldap
 
-                public{{(hasLocalBaseClass ? " new" : "")}} {{className}} DeepCopy()
+                public static readonly string[] LdapAttributes = [ {{ldapAttributes}} ];  
+
+                public static {{className}} FromSearchResultEntry(SearchResultEntry entry)
                 {
-                    return DeepCopy(new Dictionary<object, object>(ReferenceEqualityComparer.Instance));
+                    if (entry is null) throw new ArgumentNullException(nameof(entry));
+
+                    var result = new {{className}}()
+                    {
+                        DistinguishedName = entry.DistinguishedName ?? string.Empty
+                    };
+
+                    foreach (DirectoryAttribute attr in entry.Attributes.Values)
+                    {
+                        if (attr.Count == 0) continue;
+
+                        switch (attr.Name.ToLowerInvariant())
+                        {
+
+            """);
+
+        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        {
+            string propertyName = p.PropName;
+            string adName = GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? propertyName;
+            string fullTypeName = p.Prop.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+
+            sb.AppendLine($"            case \"{adName.ToLowerInvariant()}\":");
+
+            switch (fullTypeName)
+            {
+            //case "int":
+            //    sb.AppendLine($"                result.{propertyName} = record.GetInt32(i);");
+            //    break;
+            case "string":
+                sb.AppendLine($"                result.Name = attr[0]?.ToString() ?? string.Empty;");
+                break;
+            //case "long":
+            //    sb.AppendLine($"                result.{propertyName} = record.GetInt64(i);");
+            //    break;
+            //case "bool":
+            //    sb.AppendLine($"                result.{propertyName} = record.GetBoolean(i);");
+            //    break;
+            case "System.Guid":
+                sb.AppendLine($"                if (attr[0] is byte[] guidBytes && guidBytes.Length == 16) result.ObjectGUID = new Guid(guidBytes);");
+                break;
+            //case "System.DateTime":
+            //    sb.AppendLine($"                result.{propertyName} = record.GetDateTime(i);");
+            //    break;
+            default:
+                sb.AppendLine($"                // TODO: Handle type {fullTypeName}");
+                break;
+            }
+
+            sb.AppendLine($"                break;");
+        }
+        sb.AppendLine(
+            $$"""
+                        }
+                    }
+                    return result;
                 }
 
-                public{{(hasLocalBaseClass ? " new" : "")}} {{className}} DeepCopy(Dictionary<object, object>? visited)
-                {
-                    if (visited is not null && visited.TryGetValue(this, out var existing))
-                    {
-                        return ({{className}})existing;
-                    }
-                    var copy = new {{className}}();
-                    if (visited is not null)
-                    {
-                        visited[this] = copy;
-                    }
-                    DeepCopyTo(copy, visited);
-                    return copy;
-                }
-
-                protected void DeepCopyTo({{className}} target, Dictionary<object, object> visited)
-                {
+                #endregion
 
             """);
     }
 
+
+    //public static LdapGroup FromSearchResultEntry(SearchResultEntry entry)
+    //{
+    //    if (entry is null) throw new ArgumentNullException(nameof(entry));
+
+    //    var result = new LdapGroup
+    //    {
+    //        DistinguishedName = entry.DistinguishedName ?? string.Empty
+    //    };
+
+    //    foreach (DirectoryAttribute attr in entry.Attributes.Values)
+    //    {
+    //        if (attr.Count == 0) continue;
+
+    //        switch (attr.Name.ToLowerInvariant())
+    //        {
+    //        case "objectguid":
+    //            if (attr[0] is byte[] guidBytes && guidBytes.Length == 16)
+    //                result.ObjectGUID = new Guid(guidBytes);
+    //            break;
+
+    //        case "cn":
+    //            result.Name = attr[0]?.ToString() ?? string.Empty;
+    //            break;
+
+    //        case "displayname":
+    //            result.DisplayName = attr[0]?.ToString();
+    //            break;
+
+    //        case "description":
+    //            result.Description = attr[0]?.ToString();
+    //            break;
+
+    //        case "samaccountname":
+    //            result.SAMAccountName = attr[0]?.ToString();
+    //            break;
+
+    //        case "mail":
+    //            result.Mail = attr[0]?.ToString();
+    //            break;
+
+    //        case "grouptype":
+    //            if (int.TryParse(attr[0]?.ToString(), out var groupType))
+    //                result.IsSecurityGroup = ConvertIsSecurityGroup(groupType);
+    //            break;
+    //        }
+    //    }
+    //    return result;
+    //}
+
     private void AppendDeepLdapExtensions(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
 
-        sb.Append(
+        sb.AppendLine(
             $$"""
             public static class {{className}}LdapExtensions
             {
