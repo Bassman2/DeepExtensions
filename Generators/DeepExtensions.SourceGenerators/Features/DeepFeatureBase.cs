@@ -160,5 +160,13 @@ internal abstract class DeepFeatureBase
     {
         return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is bool val ? val : null;
     }
+    public AttributeData? GetAttribute(IPropertySymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute));
+    }
 
+    public AttributeData? GetAttribute(INamedTypeSymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute));
+    }
 }
