@@ -1,4 +1,6 @@
-﻿namespace DeepExtensions.SourceGenerators;
+﻿using System.Runtime.CompilerServices;
+
+namespace DeepExtensions.SourceGenerators;
 
 partial class DeepExtensionsGenerator
 {
@@ -12,22 +14,38 @@ partial class DeepExtensionsGenerator
             using System.Xml.Linq;
             using System.Runtime.CompilerServices;
             using System.DirectoryServices.Protocols;
+            using System.Globalization;
             """);
+    }
+
+    private class LdapProperty(string propName, string ldapAttributeName, IPropertySymbol prop) 
+    {
+        public string PropName { get; } = propName;
+        public string LdapAttributeName { get; } = ldapAttributeName;
+        public IPropertySymbol Prop { get; } = prop;
+    }
+
+    private List<LdapProperty> ScanPropertiesLdap(INamedTypeSymbol cl)
+    {
+        List<LdapProperty> ldapProperties = [];
+        foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
+        {
+            ldapProperties.Add(
+                new LdapProperty(
+                    p.PropName, 
+                    GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? p.PropName, 
+                    p.Prop));
+        }
+        return ldapProperties;
     }
 
     private void AppendDeepLdap(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
-        List<string> ldapAttributesList = [];
+        var ldapProperties = ScanPropertiesLdap(cl);
+        
+        string ldapAttributes = string.Join(", ", ldapProperties.Select(c => $"\"{c.LdapAttributeName}\""));
 
-        foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
-        {
-            string propertyName = p.PropName;
-            string adName = GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? propertyName;
-            ldapAttributesList.Add(adName);
-        }
-        string ldapAttributes = string.Join(", ", ldapAttributesList.Select(c => $"\"{c}\""));
-
-        sb.Append(
+        sb.AppendLine(
             $$"""
                 #region Deep Ldap
 
@@ -37,18 +55,22 @@ partial class DeepExtensionsGenerator
                 {
                     if (entry is null) throw new ArgumentNullException(nameof(entry));
 
-                    var result = new {{className}}()
-                    {
-                        DistinguishedName = entry.DistinguishedName ?? string.Empty
-                    };
+                    var result = new {{className}}();
+            """);
 
+        var distinguishedNameProperty = ldapProperties.FirstOrDefault(p => string.Equals(p.LdapAttributeName, "DistinguishedName", StringComparison.OrdinalIgnoreCase));
+        if (distinguishedNameProperty is not null)
+        {
+            sb.AppendLine($"        result.{distinguishedNameProperty.PropName} = entry.DistinguishedName ?? string.Empty;");
+        }
+        sb.AppendLine(
+            $$"""
                     foreach (DirectoryAttribute attr in entry.Attributes.Values)
                     {
                         if (attr.Count == 0) continue;
 
                         switch (attr.Name.ToLowerInvariant())
                         {
-
             """);
 
         foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
@@ -62,26 +84,107 @@ partial class DeepExtensionsGenerator
 
             switch (fullTypeName)
             {
-            //case "int":
-            //    sb.AppendLine($"                result.{propertyName} = record.GetInt32(i);");
-            //    break;
+            case "bool":
+                sb.AppendLine($"                result.{propertyName} = bool.TryParse(attr[0]?.ToString(), out var b{propertyName}) ? b{propertyName} : false;");
+                break;
+            case "bool?":
+                sb.AppendLine($"                result.{propertyName} = bool.TryParse(attr[0]?.ToString(), out var b{propertyName}) ? b{propertyName} : null;");
+                break;
+            case "short":
+                sb.AppendLine($"                result.{propertyName} = short.TryParse(attr[0]?.ToString(), out var s{propertyName}) ? s{propertyName} : (short)0;");
+                break;
+            case "short?":
+                sb.AppendLine($"                result.{propertyName} = short.TryParse(attr[0]?.ToString(), out var s{propertyName}) ? s{propertyName} : null;");
+                break;
+            case "int":
+                sb.AppendLine($"                result.{propertyName} = int.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? i{propertyName} : 0;");
+                break;
+            case "int?":
+                sb.AppendLine($"                result.{propertyName} = int.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? i{propertyName} : null;");
+                break;
+            case "long":
+                sb.AppendLine($"                result.{propertyName} = long.TryParse(attr[0]?.ToString(), out var l{propertyName}) ? l{propertyName} : 0L;");
+                break;
+            case "long?":
+                sb.AppendLine($"                result.{propertyName} = long.TryParse(attr[0]?.ToString(), out var l{propertyName}) ? l{propertyName} : null;");
+                break;
+            case "ushort":
+                sb.AppendLine($"                result.{propertyName} = ushort.TryParse(attr[0]?.ToString(), out var s{propertyName}) ? s{propertyName} : (ushort)0;");
+                break;
+            case "ushort?":
+                sb.AppendLine($"                result.{propertyName} = ushort.TryParse(attr[0]?.ToString(), out var s{propertyName}) ? s{propertyName} : null;");
+                break;
+            case "uint":
+                sb.AppendLine($"                result.{propertyName} = uint.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? i{propertyName} : 0u;");
+                break;
+            case "uint?":
+                sb.AppendLine($"                result.{propertyName} = uint.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? i{propertyName} : null;");
+                break;
+            case "ulong":
+                sb.AppendLine($"                result.{propertyName} = ulong.TryParse(attr[0]?.ToString(), out var l{propertyName}) ? l{propertyName} : 0ul;");
+                break;
+            case "ulong?":
+                sb.AppendLine($"                result.{propertyName} = ulong.TryParse(attr[0]?.ToString(), out var l{propertyName}) ? l{propertyName} : null;");
+                break;
             case "string":
                 sb.AppendLine($"                result.{propertyName} = attr[0]?.ToString() ?? string.Empty;");
                 break;
-            //case "long":
-            //    sb.AppendLine($"                result.{propertyName} = record.GetInt64(i);");
-            //    break;
-            //case "bool":
-            //    sb.AppendLine($"                result.{propertyName} = record.GetBoolean(i);");
-            //    break;
-            case "System.Guid":
-                sb.AppendLine($"                if (attr[0] is byte[] guidBytes && guidBytes.Length == 16) result.ObjectGUID = new Guid(guidBytes);");
+            case "string?":
+                sb.AppendLine($"                result.{propertyName} = attr[0]?.ToString();");
                 break;
-            //case "System.DateTime":
-            //    sb.AppendLine($"                result.{propertyName} = record.GetDateTime(i);");
-            //    break;
+            case "global::System.Collections.Generic.List<string>":
+                sb.AppendLine($"                result.{propertyName} = ((string[])attr.GetValues(typeof(string))).ToList();");
+                break;
+            case "string[]":
+                sb.AppendLine($"                result.{propertyName} = (string[])attr.GetValues(typeof(string));");
+                break;
+            case "global::System.Guid":
+                sb.AppendLine($"                result.{propertyName} = attr[0] is byte[] g{propertyName} && g{propertyName}.Length == 16 ? new Guid(g{propertyName}) : (Guid.TryParse(attr[0]?.ToString(), out var gs{propertyName}) ? gs{propertyName} : Guid.Empty);");
+                break;
+            case "global::System.Guid?":
+                sb.AppendLine($"                result.{propertyName} = attr[0] is byte[] g{propertyName} && g{propertyName}.Length == 16 ? new Guid(g{propertyName}) : (Guid.TryParse(attr[0]?.ToString(), out var gs{propertyName}) ? gs{propertyName} : null);");
+                break;
+            case "global::System.DateTime":
+                sb.AppendLine($"                result.{propertyName} = DateTime.TryParseExact(attr[0]?.ToString(), \"yyyyMMddHHmmss.f'Z'\", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var dt{propertyName}) ? dt{propertyName} : DateTime.MinValue;");
+                break;
+            case "global::System.DateTime?":
+                sb.AppendLine($"                result.{propertyName} = DateTime.TryParseExact(attr[0]?.ToString(), \"yyyyMMddHHmmss.f'Z'\", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var dt{propertyName}) ? dt{propertyName} : null;");
+                break;
+            case "global::System.DateTimeOffset":
+                sb.AppendLine($"                result.{propertyName} = DateTimeOffset.TryParseExact(attr[0]?.ToString(), \"yyyyMMddHHmmss.f'Z'\", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var dto{propertyName}) ? dto{propertyName} : DateTimeOffset.MinValue;");
+                break;
+            case "global::System.DateTimeOffset?":
+                sb.AppendLine($"                result.{propertyName} = DateTimeOffset.TryParseExact(attr[0]?.ToString(), \"yyyyMMddHHmmss.f'Z'\", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var dto{propertyName}) ? dto{propertyName} : null;");
+                break;
+            case "byte[]":
+                sb.AppendLine($"                result.{propertyName} = attr[0] is byte[] ba{propertyName} ? ba{propertyName} : new byte[0];");
+                break;
+            case "byte[]?":
+                sb.AppendLine($"                result.{propertyName} = attr[0] is byte[] ba{propertyName} ? ba{propertyName} : null;");
+                break;
             default:
-                sb.AppendLine($"                // TODO: Handle type {fullTypeName}");
+                var underlyingType = (p.Prop.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableType)
+                    ? nullableType.TypeArguments[0]
+                    : p.Prop.Type;
+
+                if (underlyingType.TypeKind == TypeKind.Enum)
+                {
+                    bool isNullable = p.Prop.NullableAnnotation == NullableAnnotation.Annotated || p.Prop.Type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
+                    string enumTypeName = underlyingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+                    if (isNullable)
+                    {
+                        sb.AppendLine($"                result.{propertyName} = Enum.TryParse<{enumTypeName}>(attr[0]?.ToString(), true, out var e{propertyName}) ? e{propertyName} : null;");
+                    }
+                    else
+                    {
+                        sb.AppendLine($"                result.{propertyName} = Enum.TryParse<{enumTypeName}>(attr[0]?.ToString(), true, out var e{propertyName}) ? e{propertyName} : default;");
+                    }
+                }
+                else
+                {
+                    sb.AppendLine($"                // TODO: Handle type {fullTypeName}");
+                }
                 break;
             }
 
@@ -99,56 +202,6 @@ partial class DeepExtensionsGenerator
             """);
     }
 
-
-    //public static LdapGroup FromSearchResultEntry(SearchResultEntry entry)
-    //{
-    //    if (entry is null) throw new ArgumentNullException(nameof(entry));
-
-    //    var result = new LdapGroup
-    //    {
-    //        DistinguishedName = entry.DistinguishedName ?? string.Empty
-    //    };
-
-    //    foreach (DirectoryAttribute attr in entry.Attributes.Values)
-    //    {
-    //        if (attr.Count == 0) continue;
-
-    //        switch (attr.Name.ToLowerInvariant())
-    //        {
-    //        case "objectguid":
-    //            if (attr[0] is byte[] guidBytes && guidBytes.Length == 16)
-    //                result.ObjectGUID = new Guid(guidBytes);
-    //            break;
-
-    //        case "cn":
-    //            result.Name = attr[0]?.ToString() ?? string.Empty;
-    //            break;
-
-    //        case "displayname":
-    //            result.DisplayName = attr[0]?.ToString();
-    //            break;
-
-    //        case "description":
-    //            result.Description = attr[0]?.ToString();
-    //            break;
-
-    //        case "samaccountname":
-    //            result.SAMAccountName = attr[0]?.ToString();
-    //            break;
-
-    //        case "mail":
-    //            result.Mail = attr[0]?.ToString();
-    //            break;
-
-    //        case "grouptype":
-    //            if (int.TryParse(attr[0]?.ToString(), out var groupType))
-    //                result.IsSecurityGroup = ConvertIsSecurityGroup(groupType);
-    //            break;
-    //        }
-    //    }
-    //    return result;
-    //}
-
     private void AppendDeepLdapExtensions(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
 
@@ -161,13 +214,13 @@ partial class DeepExtensionsGenerator
                     return {{className}}.FromSearchResultEntry(entry);
                 }
 
-                public static async IAsyncEnumerable<{{className}}> To{{className}}Async(this DbDataReader reader, [EnumeratorCancellation] CancellationToken cancellationToken = default)
-                {
-                    while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-                    {
-                        yield return {{className}}.FromDataRecord(reader);
-                    }
-                }
+                //public static async IAsyncEnumerable<{{className}}> To{{className}}Async(this DbDataReader reader, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+                //{
+                //    while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                //    {
+                //        yield return {{className}}.FromDataRecord(reader);
+                //    }
+                //}
             }
             """);
     }

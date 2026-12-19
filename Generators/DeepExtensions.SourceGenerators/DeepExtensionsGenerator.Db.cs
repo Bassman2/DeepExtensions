@@ -149,8 +149,20 @@ partial class DeepExtensionsGenerator
             public static class {{className}}DbExtensions
             {
                 public static {{className}} To{{className}}(this IDataRecord record)
-                     => {{className}}.FromDataRecord(record);
+                {
+                     return {{className}}.FromDataRecord(record);
+                }
+                
+                //public static async IAsyncEnumerable<{{className}}> To{{className}}sAsync(this DbDataReader reader, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+                //{
+                //    while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                //    {
+                //        yield return {{className}}.FromDataRecord(reader);
+                //    }
+                //}     
             }
             """);
+
+       
     }
 }
