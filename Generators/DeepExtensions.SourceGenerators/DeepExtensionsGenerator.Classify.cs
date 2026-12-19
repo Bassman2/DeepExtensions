@@ -2,23 +2,23 @@
 
 partial class DeepExtensionsGenerator
 {
-    private enum TypeClass
-    {
-        Unknown,
-        ReferenceArray,
-        ValueArray,
-        ReferenceList,
-        ValueList,
-        Reference,
-        NullableReference,
-        Value,
+    //private enum TypeClass
+    //{
+    //    Unknown,
+    //    ReferenceArray,
+    //    ValueArray,
+    //    ReferenceList,
+    //    ValueList,
+    //    Reference,
+    //    NullableReference,
+    //    Value,
 
-        Special, // TODO find a better name
+    //    Special, // TODO find a better name
 
-        // for map only
-        ConverterFunc, 
-        ConverterClass
-    }
+    //    // for map only
+    //    ConverterFunc, 
+    //    ConverterClass
+    //}
 
     private TypeClass ClassifyPropertyType(IPropertySymbol prop, bool isMap = false)
     {

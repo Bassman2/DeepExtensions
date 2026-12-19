@@ -35,7 +35,7 @@ partial class DeepExtensionsGenerator
             sb.AppendLine($"            base.IsDeepEqualCore(other, visited) &&");
         }
 
-        foreach (var p in LoopOverProperties(cl, DeepCopyIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, DeepEqualIgnoreAttribute))
         {
             sb.Append("            ");
             sb.AppendLine(p.PropType switch

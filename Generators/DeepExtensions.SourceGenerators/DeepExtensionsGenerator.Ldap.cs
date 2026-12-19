@@ -7,7 +7,7 @@ partial class DeepExtensionsGenerator
     private void AppendDeepLdapUsings(StringBuilder sb)
     {
         sb.AppendLine(
-            $$"""
+            """
             using System.Collections.Generic;
             using System.Text;
             using System.Linq;
