@@ -36,10 +36,10 @@ internal sealed class DeepFeatureDispatcher
     {
         allFeatures = [
             new DeepCopyFeature(generatorContext),
-            new DeepEqualFeature(generatorContext)
+            new DeepEqualFeature(generatorContext),
             //new DeepMapFeature(generatorContext),
-            //new DeepDbFeature(generatorContext),
-            //new DeepLdapFeature(generatorContext),
+            new DeepDbFeature(generatorContext),
+            new DeepLdapFeature(generatorContext)
             //new DeepDtoFeature(generatorContext)
         ];
 
