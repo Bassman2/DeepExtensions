@@ -9,9 +9,8 @@ partial class DeepExtensionsGenerator
         sb.AppendLine(
             $$"""
             using System.Collections.Generic;
-            using System.Configuration;
             using System.Text;
-            using System.Xml.Linq;
+            using System.Linq;
             using System.Runtime.CompilerServices;
             using System.DirectoryServices.Protocols;
             using System.Globalization;
@@ -115,10 +114,10 @@ partial class DeepExtensionsGenerator
                 sb.AppendLine($"                result.{propertyName} = ushort.TryParse(attr[0]?.ToString(), out var s{propertyName}) ? s{propertyName} : null;");
                 break;
             case "uint":
-                sb.AppendLine($"                result.{propertyName} = uint.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? i{propertyName} : 0u;");
+                sb.AppendLine($"                result.{propertyName} = uint.TryParse(attr[0]?.ToString(), out var ui{propertyName}) ? ui{propertyName} : (int.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? unchecked((uint)i{propertyName}) : 0u);");
                 break;
             case "uint?":
-                sb.AppendLine($"                result.{propertyName} = uint.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? i{propertyName} : null;");
+                sb.AppendLine($"                result.{propertyName} = uint.TryParse(attr[0]?.ToString(), out var ui{propertyName}) ? ui{propertyName} : (int.TryParse(attr[0]?.ToString(), out var i{propertyName}) ? unchecked((uint)i{propertyName}) : null);");
                 break;
             case "ulong":
                 sb.AppendLine($"                result.{propertyName} = ulong.TryParse(attr[0]?.ToString(), out var l{propertyName}) ? l{propertyName} : 0ul;");
@@ -136,7 +135,7 @@ partial class DeepExtensionsGenerator
                 sb.AppendLine($"                result.{propertyName} = ((string[])attr.GetValues(typeof(string))).ToList();");
                 break;
             case "string[]":
-                sb.AppendLine($"                result.{propertyName} = (string[])attr.GetValues(typeof(string));");
+                sb.AppendLine($"                result.{propertyName} = attr.GetValues(typeof(string)) as string[] ?? [];");
                 break;
             case "global::System.Guid":
                 sb.AppendLine($"                result.{propertyName} = attr[0] is byte[] g{propertyName} && g{propertyName}.Length == 16 ? new Guid(g{propertyName}) : (Guid.TryParse(attr[0]?.ToString(), out var gs{propertyName}) ? gs{propertyName} : Guid.Empty);");
@@ -213,14 +212,6 @@ partial class DeepExtensionsGenerator
                 {
                     return {{className}}.FromSearchResultEntry(entry);
                 }
-
-                //public static async IAsyncEnumerable<{{className}}> To{{className}}Async(this DbDataReader reader, [EnumeratorCancellation] CancellationToken cancellationToken = default)
-                //{
-                //    while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-                //    {
-                //        yield return {{className}}.FromDataRecord(reader);
-                //    }
-                //}
             }
             """);
     }
