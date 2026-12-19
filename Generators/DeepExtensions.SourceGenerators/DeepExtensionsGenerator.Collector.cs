@@ -19,24 +19,24 @@ partial class DeepExtensionsGenerator
             OfType<INamedTypeSymbol>()];
 
 
-        INamedTypeSymbol deepCopyAttribute = Compilation.GetTypeByMetadataName(DeepCopyAttributeName)!;
-        INamedTypeSymbol deepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName(DeepCopyIgnoreAttributeName)!;
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepCopyAttribute))))
+        //INamedTypeSymbol deepCopyAttribute = Compilation.GetTypeByMetadataName(DeepCopyAttributeName)!;
+        //INamedTypeSymbol deepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName(DeepCopyIgnoreAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepCopyAttribute))))
         {
             // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, deepCopyIgnoreAttribute, GenFlags.Copy);
+            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, GenFlags.Copy);
         }
 
-        INamedTypeSymbol deepEqualAttribute = Compilation.GetTypeByMetadataName(DeepEqualAttributeName)!;
-        INamedTypeSymbol deepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName(DeepEqualIgnoreAttributeName)!;
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepEqualAttribute))))
+        //INamedTypeSymbol deepEqualAttribute = Compilation.GetTypeByMetadataName(DeepEqualAttributeName)!;
+        //INamedTypeSymbol deepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName(DeepEqualIgnoreAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
         {
             // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, deepEqualIgnoreAttribute, GenFlags.Equal);
+            RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, GenFlags.Equal);
         }
 
-        INamedTypeSymbol deepDtoAttribute = Compilation.GetTypeByMetadataName(DeepDtoAttributeName)!;
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepDtoAttribute))))
+        //INamedTypeSymbol deepDtoAttribute = Compilation.GetTypeByMetadataName(DeepDtoAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDtoAttribute))))
         {
             // throw error message if class is not partial
             EnsureIsPartial(cl);
@@ -48,8 +48,8 @@ partial class DeepExtensionsGenerator
             GetOrCreate(classCollection, cl).Flags |= GenFlags.Dto;
         }
 
-        INamedTypeSymbol deepLdapAttribute = Compilation.GetTypeByMetadataName(DeepLdapAttributeName)!;
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepLdapAttribute))))
+        //INamedTypeSymbol deepLdapAttribute = Compilation.GetTypeByMetadataName(DeepLdapAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepLdapAttribute))))
         {
             // throw error message if class is not partial
             EnsureIsPartial(cl);
@@ -61,8 +61,8 @@ partial class DeepExtensionsGenerator
             GetOrCreate(classCollection, cl).Flags |= GenFlags.Ldap;
         }
 
-        INamedTypeSymbol deepDbAttribute = Compilation.GetTypeByMetadataName(DeepDbAttributeName)!;
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepDbAttribute))))
+        //INamedTypeSymbol deepDbAttribute = Compilation.GetTypeByMetadataName(DeepDbAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDbAttribute))))
         {
             // throw error message if class is not partial
             EnsureIsPartial(cl);
@@ -74,8 +74,8 @@ partial class DeepExtensionsGenerator
             GetOrCreate(classCollection, cl).Flags |= GenFlags.Db;
         }
 
-        INamedTypeSymbol deepMapAttribute = Compilation.GetTypeByMetadataName(DeepMapAttributeName)!;
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepMapAttribute))))
+        //INamedTypeSymbol deepMapAttribute = Compilation.GetTypeByMetadataName(DeepMapAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapAttribute))))
         {
             // throw error message if class is not partial
             EnsureIsPartial(cl);

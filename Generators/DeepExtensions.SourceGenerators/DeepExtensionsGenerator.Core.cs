@@ -35,12 +35,12 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
     {
         CreateAttributeSymbols(tuple.Left);
         
-        copyClassCollection = ClassCollection.Collect(context, tuple, DeepCopyAttributeName, DeepCopyIgnoreAttributeName, true);
-        equalClassCollection = ClassCollection.Collect(context, tuple, DeepEqualAttributeName, DeepEqualIgnoreAttributeName, true);
-        dtoClassCollection = ClassCollection.Collect(context, tuple, DeepDtoAttributeName, DeepDtoIgnoreAttributeName, false);
-        ldapClassCollection = ClassCollection.Collect(context, tuple, DeepLdapAttributeName, DeepLdapIgnoreAttributeName, false);
-        dbClassCollection = ClassCollection.Collect(context, tuple, DeepDbAttributeName, DeepDbIgnoreAttributeName, false);
-        mapClassCollection = ClassCollection.Collect(context, tuple, DeepMapAttributeName, DeepMapIgnoreAttributeName, false);
+        copyClassCollection = ClassCollection.Collect(context, tuple, DeepCopyAttribute, DeepCopyIgnoreAttribute, true);
+        equalClassCollection = ClassCollection.Collect(context, tuple, DeepEqualAttribute, DeepEqualIgnoreAttribute, true);
+        dtoClassCollection = ClassCollection.Collect(context, tuple, DeepDtoAttribute, DeepDtoIgnoreAttribute, false);
+        ldapClassCollection = ClassCollection.Collect(context, tuple, DeepLdapAttribute, DeepLdapIgnoreAttribute, false);
+        dbClassCollection = ClassCollection.Collect(context, tuple, DeepDbAttribute, DeepDbIgnoreAttribute, false);
+        mapClassCollection = ClassCollection.Collect(context, tuple, DeepMapAttribute, DeepMapIgnoreAttribute, false);
 
         Context = context;
         Compilation = tuple.Left;

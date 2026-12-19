@@ -24,23 +24,23 @@ public class ClassCollection
     private ClassCollection(
         SourceProductionContext context,
         (Compilation Left, ImmutableArray<BaseTypeDeclarationSyntax> Right) tuple,
-        string findAttr, 
-        string ignoreAttr,
+        INamedTypeSymbol findAttr,
+        INamedTypeSymbol ignoreAttr,
         bool deep)
     {
         this.context = context;
         this.compilation = tuple.Left;
         this.immutableArray = tuple.Right;
-        this.findAttr = compilation.GetTypeByMetadataName(findAttr)!;
-        this.ignoreAttr = compilation.GetTypeByMetadataName(ignoreAttr)!;
+        this.findAttr = findAttr;
+        this.ignoreAttr = ignoreAttr;
         this.deep = deep;
     }
 
     public static ClassCollection Collect(
         SourceProductionContext context,
         (Compilation Left, ImmutableArray<BaseTypeDeclarationSyntax> Right) tuple,
-        string findAttr,
-        string ignoreAttr,
+        INamedTypeSymbol findAttr,
+        INamedTypeSymbol ignoreAttr,
         bool deep)
     {
         var collection = new ClassCollection(context, tuple, findAttr, ignoreAttr, deep);
