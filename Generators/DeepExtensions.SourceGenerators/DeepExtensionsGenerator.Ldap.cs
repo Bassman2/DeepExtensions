@@ -19,7 +19,7 @@ partial class DeepExtensionsGenerator
     {
         List<string> ldapAttributesList = [];
 
-        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
         {
             string propertyName = p.PropName;
             string adName = GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? propertyName;
@@ -51,7 +51,7 @@ partial class DeepExtensionsGenerator
 
             """);
 
-        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
         {
             string propertyName = p.PropName;
             string adName = GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? propertyName;
@@ -66,7 +66,7 @@ partial class DeepExtensionsGenerator
             //    sb.AppendLine($"                result.{propertyName} = record.GetInt32(i);");
             //    break;
             case "string":
-                sb.AppendLine($"                result.Name = attr[0]?.ToString() ?? string.Empty;");
+                sb.AppendLine($"                result.{propertyName} = attr[0]?.ToString() ?? string.Empty;");
                 break;
             //case "long":
             //    sb.AppendLine($"                result.{propertyName} = record.GetInt64(i);");
