@@ -212,6 +212,37 @@ partial class DeepExtensionsGenerator
                 {
                     return {{className}}.FromSearchResultEntry(entry);
                 }
+
+                public static global::System.Collections.Generic.IEnumerable<{{className}}> To{{className}}(this SearchResultEntryCollection entries)
+                {
+                    if (entries is null) throw new ArgumentNullException(nameof(entries));
+
+                    foreach (SearchResultEntry entry in entries)
+                    {
+                        yield return {{className}}.FromSearchResultEntry(entry);
+                    }
+                }
+
+                public static global::System.Collections.Generic.IEnumerable<{{className}}> To{{className}}(this SearchResponse response)
+                {
+                    if (response is null) throw new ArgumentNullException(nameof(response));
+
+                    return response.Entries.To{{className}}();
+                }
+
+                public static {{className}}? First{{className}}OrDefault(this SearchResponse response)
+                {
+                    if (response is null) throw new ArgumentNullException(nameof(response));
+
+                    return response.Entries.Count > 0
+                        ? {{className}}.FromSearchResultEntry(response.Entries[0])
+                        : null;
+                }
+
+                public static SearchRequest Create{{className}}SearchRequest(string distinguishedName, string ldapFilter = "(objectClass=*)", SearchScope searchScope = SearchScope.Subtree)
+                {
+                    return new SearchRequest(distinguishedName, ldapFilter, searchScope, {{className}}.LdapAttributes);
+                }
             }
             """);
     }
