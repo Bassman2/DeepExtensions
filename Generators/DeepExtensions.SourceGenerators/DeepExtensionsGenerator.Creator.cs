@@ -7,7 +7,15 @@ partial class DeepExtensionsGenerator
         AddSource($"Debug.g.cs", $"// Num: {classCollection.Count}");
         foreach (var cl in classCollection)
         {
-            CreateDeepClassFile(cl.Key, cl.Value.Flags);
+            if (cl.Value.Flags.HasFlag(GenFlags.Dto))
+            {
+                CreateDeepDtoFiles(cl.Key, cl.Value.Flags);
+            }
+
+            if ((cl.Value.Flags & ~GenFlags.Dto) != 0)
+            { 
+                CreateDeepClassFile(cl.Key, cl.Value.Flags);
+            }
         }
     }
 
@@ -40,8 +48,22 @@ partial class DeepExtensionsGenerator
             // Suppress warnings about [Obsolete] member usage in generated code.
             #pragma warning disable CS0612, CS0618
             
-            using DeepExtensions;
 
+            """);
+
+        if (flags.HasFlag(GenFlags.Ldap))
+        {
+            AppendDeepLdapUsings(sb);
+        }
+        if (flags.HasFlag(GenFlags.Db))
+        {
+            AppendDeepDbUsings(sb);
+        }
+
+        sb.AppendLine(
+            $$"""
+            using DeepExtensions;
+            
             {{classNamespaceSnippet}}
 
             partial class {{className}} {{interfacesSnippet}}
@@ -57,12 +79,34 @@ partial class DeepExtensionsGenerator
         {
             AppendDeepCopy(sb, cl, className, hasLocalBaseClass);
         }
+        //if (flags.HasFlag(GenFlags.Dto))
+        //{
+        //    AppendDeepDto(sb, cl, className, hasLocalBaseClass);
+        //}
+        if (flags.HasFlag(GenFlags.Ldap))
+        {
+            AppendDeepLdap(sb, cl, className, hasLocalBaseClass);
+        }
+        if (flags.HasFlag(GenFlags.Db))
+        {
+            AppendDeepDb(sb, cl, className, hasLocalBaseClass);
+        }
         if (flags.HasFlag(GenFlags.Equal))
         {
             AppendDeepEqual(sb, cl, className, hasLocalBaseClass);
         }
 
         sb.AppendLine("}");
+        sb.AppendLine();
+
+        if (flags.HasFlag(GenFlags.Ldap))
+        {
+            AppendDeepLdapExtensions(sb, cl, className, hasLocalBaseClass);
+        }
+        if (flags.HasFlag(GenFlags.Db))
+        {
+            AppendDeepDbExtensions(sb, cl, className, hasLocalBaseClass);
+        }
 
         string hintName = cl.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", "").Replace("<", "_").Replace(">", "_");
         AddSource($"{hintName}.g.cs", sb.ToString());
@@ -91,6 +135,26 @@ partial class DeepExtensionsGenerator
     public AttributeData? GetAttribute(IPropertySymbol obj, INamedTypeSymbol attribute)
     {
         return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute));
+    }
+
+    public string? GetAttributeStringValue(IPropertySymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is string val ? val : null;
+    }
+
+    public string? GetAttributeStringValue(INamedTypeSymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is string val ? val : null;
+    }
+
+    public bool? GetAttributeBoolValue(IPropertySymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is bool val ? val : null;
+    }
+
+    public bool? GetAttributeBoolValue(INamedTypeSymbol obj, INamedTypeSymbol attribute)
+    {
+        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute))?.ConstructorArguments.FirstOrDefault().Value is bool val ? val : null;
     }
 
 }

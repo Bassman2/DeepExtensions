@@ -1,7 +1,7 @@
 ﻿namespace DeepExtensions.SourceGenerators;
 
 [Flags]
-public enum GenFlags { Copy = 1, Equal = 2, Map = 4 };
+public enum GenFlags { Copy = 1, Equal = 2, Dto = 4, Ldap = 8, Db = 16, Map = 32 };
 
 public class GenData { public GenFlags Flags = 0; }
 
@@ -33,6 +33,45 @@ partial class DeepExtensionsGenerator
         {
             // recursive over all base and property classes
             RecursiveScan(classCollection, cl, deepEqualIgnoreAttribute, GenFlags.Equal);
+        }
+
+        INamedTypeSymbol deepDtoAttribute = Compilation.GetTypeByMetadataName(DeepDtoAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepDtoAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Dto)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Dto;
+        }
+
+        INamedTypeSymbol deepLdapAttribute = Compilation.GetTypeByMetadataName(DeepLdapAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepLdapAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Ldap)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Ldap;
+        }
+
+        INamedTypeSymbol deepDbAttribute = Compilation.GetTypeByMetadataName(DeepDbAttributeName)!;
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepDbAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Db)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Db;
         }
 
         INamedTypeSymbol deepMapAttribute = Compilation.GetTypeByMetadataName(DeepMapAttributeName)!;

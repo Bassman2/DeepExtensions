@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Version>0.7.3.0</Version>
+    <Version>0.7.6.0</Version>
+	<LangVersion>latest</LangVersion>
+	<Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);IDE0290</NoWarn>
   </PropertyGroup>
 
 </Project>
