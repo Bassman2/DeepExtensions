@@ -3,29 +3,16 @@
 
 internal sealed class GeneratorContext
 {
-    public GeneratorContext(
-        INamedTypeSymbol typeSymbol,
-        Compilation compilation,
-        string className,
-        string @namespace,
-        bool hasLocalBaseClass
-        //GeneratorFlags activeFlags
-        )
+    public GeneratorContext(SourceProductionContext context, Compilation compilation, ImmutableArray<BaseTypeDeclarationSyntax> syntax)
     {
-        TypeSymbol = typeSymbol;
+        Context = context;
         Compilation = compilation;
-        ClassName = className;
-        Namespace = @namespace;
-        HasLocalBaseClass = hasLocalBaseClass;
-        //ActiveFlags = activeFlags;
+        Syntax = syntax;
     }
 
-    public INamedTypeSymbol TypeSymbol { get; }
+    public SourceProductionContext Context { get; }
     public Compilation Compilation { get; }
-    public string ClassName { get; }
-    public string Namespace { get; }
-    public bool HasLocalBaseClass { get; }
-    //public GeneratorFlags ActiveFlags { get; }
+    public ImmutableArray<BaseTypeDeclarationSyntax> Syntax { get; }
 }
 
 internal sealed class DeepFeatureDispatcher

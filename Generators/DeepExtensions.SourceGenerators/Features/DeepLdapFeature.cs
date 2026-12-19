@@ -6,9 +6,9 @@ namespace DeepExtensions.SourceGenerators.Features;
 
 internal class DeepLdapFeature : DeepFeatureBase
 {
-    private INamedTypeSymbol DeepLdapAttribute = null!;
-    private INamedTypeSymbol DeepLdapPropertyAttribute = null!;
-    private INamedTypeSymbol DeepLdapIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol DeepLdapAttribute = null!;
+    private readonly INamedTypeSymbol DeepLdapPropertyAttribute = null!;
+    private readonly INamedTypeSymbol DeepLdapIgnoreAttribute = null!;
 
     public DeepLdapFeature(GeneratorContext context) : base(context)
     {

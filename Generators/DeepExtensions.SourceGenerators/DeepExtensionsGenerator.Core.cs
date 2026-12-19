@@ -1,8 +1,11 @@
-﻿namespace DeepExtensions.SourceGenerators;
+﻿using DeepExtensions.SourceGenerators.Features;
+
+namespace DeepExtensions.SourceGenerators;
 
 [Generator(LanguageNames.CSharp)]
 public partial class DeepExtensionsGenerator : IIncrementalGenerator
 {
+    
     private ClassCollection? copyClassCollection;
     private ClassCollection? equalClassCollection;
     private ClassCollection? dtoClassCollection;
@@ -33,6 +36,9 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
     private void Execute(SourceProductionContext context, (Compilation Left, ImmutableArray<BaseTypeDeclarationSyntax> Right) tuple)
     {
+        GeneratorContext generatorContext = new(context, tuple.Left, tuple.Right);
+        DeepFeatureDispatcher featureDispatcher = new(generatorContext);
+
         CreateAttributeSymbols(tuple.Left);
         
         copyClassCollection = ClassCollection.Collect(context, tuple, DeepCopyAttribute, DeepCopyIgnoreAttribute, true);
