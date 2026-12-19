@@ -15,6 +15,21 @@ internal class DeepDbFeature : DeepFeatureBase
         DeepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPrimaryKeyAttribute")!;
     }
 
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDbAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Db)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Db;
+        }
+    }
+
     public override void CreateClassFileUsings(StringBuilder sb)
     {
         sb.AppendLine(

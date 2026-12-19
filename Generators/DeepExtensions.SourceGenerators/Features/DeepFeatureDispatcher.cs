@@ -32,6 +32,9 @@ internal sealed class DeepFeatureDispatcher
 
     }
 
+    public void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+         => allFeatures.ForEach(f => f.CollectClasses(allClasses, classCollection));
+
     public void CreateClassFileUsings(StringBuilder sb)
         => allFeatures.ForEach(f => f.CreateClassFileUsings(sb));
 

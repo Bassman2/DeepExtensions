@@ -17,6 +17,21 @@ internal class DeepLdapFeature : DeepFeatureBase
         DeepLdapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapIgnoreAttribute")!;
     }
 
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepLdapAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Ldap)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Ldap;
+        }
+    }
+
     private class LdapProperty(string propName, string ldapAttributeName, IPropertySymbol prop)
     {
         public string PropName { get; } = propName;

@@ -11,6 +11,16 @@ internal class DeepCopyFeature : DeepFeatureBase
         DeepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
     }
 
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepCopyAttribute))))
+        {
+            // recursive over all base and property classes
+            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, GenFlags.Copy);
+        }
+    }
+
+
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.Append(

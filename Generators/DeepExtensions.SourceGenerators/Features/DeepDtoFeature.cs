@@ -5,12 +5,27 @@ internal class DeepDtoFeature : DeepFeatureBase
     private readonly INamedTypeSymbol DeepDtoAttribute = null!;
     private readonly INamedTypeSymbol DeepDtoPropertyAttribute = null!;
     private readonly INamedTypeSymbol DeepDtoIgnoreAttribute = null!;
-
+        
     public DeepDtoFeature(GeneratorContext context) : base(context)
     {
         DeepDtoAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoAttribute")!;
         DeepDtoPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoPropertyAttribute")!;
         DeepDtoIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoIgnoreAttribute")!;
+    }
+
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDtoAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Dto)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Dto;
+        }
     }
 
     public override void CreateAdditionalFiles()
