@@ -5,6 +5,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 {
     private ClassCollection? copyClassCollection;
     private ClassCollection? equalClassCollection;
+    private ClassCollection? dtoClassCollection;
     private ClassCollection? ldapClassCollection;
     private ClassCollection? dbClassCollection;
     private ClassCollection? mapClassCollection;
@@ -36,6 +37,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
         
         copyClassCollection = ClassCollection.Collect(context, tuple, DeepCopyAttributeName, DeepCopyIgnoreAttributeName, true);
         equalClassCollection = ClassCollection.Collect(context, tuple, DeepEqualAttributeName, DeepEqualIgnoreAttributeName, true);
+        dtoClassCollection = ClassCollection.Collect(context, tuple, DeepDtoAttributeName, DeepDtoIgnoreAttributeName, false);
         ldapClassCollection = ClassCollection.Collect(context, tuple, DeepLdapAttributeName, DeepLdapIgnoreAttributeName, false);
         dbClassCollection = ClassCollection.Collect(context, tuple, DeepDbAttributeName, DeepDbIgnoreAttributeName, false);
         mapClassCollection = ClassCollection.Collect(context, tuple, DeepMapAttributeName, DeepMapIgnoreAttributeName, false);

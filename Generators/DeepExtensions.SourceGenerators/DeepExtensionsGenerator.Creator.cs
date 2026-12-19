@@ -7,7 +7,15 @@ partial class DeepExtensionsGenerator
         AddSource($"Debug.g.cs", $"// Num: {classCollection.Count}");
         foreach (var cl in classCollection)
         {
-            CreateDeepClassFile(cl.Key, cl.Value.Flags);
+            if (cl.Value.Flags.HasFlag(GenFlags.Dto))
+            {
+                CreateDeepDtoFiles(cl.Key, cl.Value.Flags);
+            }
+
+            if ((cl.Value.Flags & ~GenFlags.Dto) != 0)
+            { 
+                CreateDeepClassFile(cl.Key, cl.Value.Flags);
+            }
         }
     }
 
@@ -71,6 +79,10 @@ partial class DeepExtensionsGenerator
         {
             AppendDeepCopy(sb, cl, className, hasLocalBaseClass);
         }
+        //if (flags.HasFlag(GenFlags.Dto))
+        //{
+        //    AppendDeepDto(sb, cl, className, hasLocalBaseClass);
+        //}
         if (flags.HasFlag(GenFlags.Ldap))
         {
             AppendDeepLdap(sb, cl, className, hasLocalBaseClass);
