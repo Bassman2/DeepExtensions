@@ -50,3 +50,4 @@ instead of:
 ```cs
 partial void OnPropertyNameChanged(string oldValue)
 ```
+
