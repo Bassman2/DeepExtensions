@@ -6,6 +6,7 @@
     <File Path="docs/DeepLdap.md" />
     <File Path="docs/DeepMap.md" />
     <File Path="docs/index.md" />
+    <File Path="docs/NugetIndex.md" />
   </Folder>
   <Folder Name="/Generators/">
     <Project Path="DeepExtensions/DeepExtensions.csproj" Id="7ad5fada-2ef1-4547-8cdd-6ba381033eab" />

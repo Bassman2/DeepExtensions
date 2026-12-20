@@ -9,6 +9,30 @@ It eliminates boilerplate code with this core features:
 * [DeepDb](DeepDb.md): Explicit database synchronization.
 * [DeepLdap](DeepLdap.md): Explicit LDAP synchronization.
 
+## Table of Contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Built-in Roslyn analyzers & clear compiler diagnostics](#built-in-roslyn-analyzers--clear-compiler-diagnostics)
+- [Problems and Sulution](#problems-and-sulution)
+- [DeepCopy](DeepCopy.md#deepcopy)
+  - [Attributes](DeepCopy.md#attributes)
+  - [Examples](DeepCopy.md#examples)
+  - [Undo and Redo with DeepCopy](DeepCopy.md#undo-and-redo-with-deepcopy)
+- [DeepEqual](DeepEqual.md#deepequal)
+  - [Attributes](DeepEqual.md#attributes)
+  - [Examples](DeepEqual.md#examples)
+- [DeepMap](DeepMap.md#deepmap)
+  - [Attributes](DeepMap.md#attributes)
+  - [Examples](DeepMap.md#examples)
+  - [Examples of use](DeepMap.md#examples-of-use)
+- [DeepDb](DeepDb.md#deepdb)
+  - [Attributes](DeepDb.md#attributes)
+  - [Examples](DeepDb.md#examples)
+- [DeepLdap](DeepLdap.md#deepldap)
+  - [Attributes](DeepLdap.md#attributes)
+  - [Examples](DeepLdap.md#examples)
+
 ## Features
 * Roslyn Code Generator
 * AOT-compatible
