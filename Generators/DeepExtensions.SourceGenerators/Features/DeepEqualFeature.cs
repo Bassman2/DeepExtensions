@@ -5,7 +5,7 @@ internal class DeepEqualFeature : DeepFeatureBase
     public INamedTypeSymbol DeepEqualAttribute = null!;
     public INamedTypeSymbol DeepEqualIgnoreAttribute = null!;
 
-    public DeepEqualFeature(GeneratorContext context) : base(context)
+    public DeepEqualFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
         DeepEqualAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualAttribute")!;
         DeepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualIgnoreAttribute")!;
@@ -16,7 +16,7 @@ internal class DeepEqualFeature : DeepFeatureBase
         foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
         {
             // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, GenFlags.Equal);
+            RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, DeepFeatureTypes.Equal);
         }
     }
 
@@ -25,11 +25,9 @@ internal class DeepEqualFeature : DeepFeatureBase
 
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
-        sb.Append(
+        using var _ = new Region(sb, FeatureName);
+        sb.AppendLine(
             $$"""
-
-                #region Deep Equal
-
                 public bool IsDeepEqual({{cl.Name}}? other) 
                     => IsDeepEqual(other, new HashSet<ReferencePair>());
 
@@ -48,7 +46,6 @@ internal class DeepEqualFeature : DeepFeatureBase
                 {           
                     return 
                         other is not null &&
-
             """);
 
         if (hasLocalBaseClass)
@@ -72,13 +69,10 @@ internal class DeepEqualFeature : DeepFeatureBase
             });
         }
 
-        sb.Append(
+        sb.AppendLine(
             """
                         true;
                 }
-
-                #endregion
-            
             """);
     }
 }

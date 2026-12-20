@@ -7,7 +7,7 @@ internal class DeepDbFeature : DeepFeatureBase
     private readonly INamedTypeSymbol DeepDbIgnoreAttribute = null!;
     private readonly INamedTypeSymbol DeepDbPrimaryKeyAttribute = null!;
 
-    public DeepDbFeature(GeneratorContext context) : base(context)
+    public DeepDbFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
         DeepDbAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbAttribute")!;
         DeepDbPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPropertyAttribute")!;
@@ -23,10 +23,10 @@ internal class DeepDbFeature : DeepFeatureBase
             EnsureIsPartial(cl);
 
             // already in the collection with this flag
-            if (Contains(classCollection, cl, GenFlags.Db)) continue;
+            if (Contains(classCollection, cl, DeepFeatureTypes.Db)) continue;
 
             // add to collection
-            GetOrCreate(classCollection, cl).Flags |= GenFlags.Db;
+            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Db;
         }
     }
 

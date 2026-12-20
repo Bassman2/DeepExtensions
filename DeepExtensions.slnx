@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/docs/">
+    <File Path="docs/DeepCopy.md" />
+    <File Path="docs/DeepDb.md" />
+    <File Path="docs/DeepEqual.md" />
+    <File Path="docs/DeepLdap.md" />
+    <File Path="docs/DeepMap.md" />
+    <File Path="docs/index.md" />
+  </Folder>
   <Folder Name="/Generators/">
     <Project Path="DeepExtensions/DeepExtensions.csproj" Id="7ad5fada-2ef1-4547-8cdd-6ba381033eab" />
     <Project Path="Generators/DeepExtensions.SourceGenerators/DeepExtensions.SourceGenerators.csproj" />

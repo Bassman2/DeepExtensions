@@ -5,7 +5,7 @@ internal class DeepCopyFeature : DeepFeatureBase
     public INamedTypeSymbol DeepCopyAttribute = null!;
     public INamedTypeSymbol DeepCopyIgnoreAttribute = null!;
 
-    public DeepCopyFeature(GeneratorContext context) : base(context)
+    public DeepCopyFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
         DeepCopyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyAttribute")!;
         DeepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
@@ -16,7 +16,7 @@ internal class DeepCopyFeature : DeepFeatureBase
         foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepCopyAttribute))))
         {
             // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, GenFlags.Copy);
+            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, DeepFeatureTypes.Copy);
         }
     }
 
@@ -24,10 +24,9 @@ internal class DeepCopyFeature : DeepFeatureBase
 
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
+        using var _ = new Region(sb, FeatureName);
         sb.Append(
             $$"""
-                #region Deep Copy
-
                 public{{(hasLocalBaseClass ? " new" : "")}} {{className}} DeepCopy()
                 {
                     return DeepCopy(new Dictionary<object, object>(ReferenceEqualityComparer.Instance));
@@ -74,12 +73,6 @@ internal class DeepCopyFeature : DeepFeatureBase
             });
         }
 
-        sb.Append(
-            """
-                }
-
-                #endregion
-
-            """);
+        sb.AppendLine("    }");
     }
 }

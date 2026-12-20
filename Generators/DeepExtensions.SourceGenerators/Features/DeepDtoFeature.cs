@@ -6,7 +6,7 @@ internal class DeepDtoFeature : DeepFeatureBase
     private readonly INamedTypeSymbol DeepDtoPropertyAttribute = null!;
     private readonly INamedTypeSymbol DeepDtoIgnoreAttribute = null!;
         
-    public DeepDtoFeature(GeneratorContext context) : base(context)
+    public DeepDtoFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
         DeepDtoAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoAttribute")!;
         DeepDtoPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoPropertyAttribute")!;
@@ -21,10 +21,10 @@ internal class DeepDtoFeature : DeepFeatureBase
             EnsureIsPartial(cl);
 
             // already in the collection with this flag
-            if (Contains(classCollection, cl, GenFlags.Dto)) continue;
+            if (Contains(classCollection, cl, DeepFeatureTypes.Dto)) continue;
 
             // add to collection
-            GetOrCreate(classCollection, cl).Flags |= GenFlags.Dto;
+            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Dto;
         }
     }
 

@@ -44,11 +44,11 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
         foreach (var cl in classCollection)
         {
-            CreateDeepClassFile(context, featureDispatcher, cl.Key, cl.Value.Flags);
+            CreateDeepClassFile(context, featureDispatcher, cl.Key, cl.Value.FeatureTypes);
         }
     }
 
-    private void CreateDeepClassFile(SourceProductionContext context, DeepFeatureDispatcher featureDispatcher, INamedTypeSymbol cl, GenFlags flags)
+    private void CreateDeepClassFile(SourceProductionContext context, DeepFeatureDispatcher featureDispatcher, INamedTypeSymbol cl, DeepFeatureTypes featureTypes)
     {
         string className = cl.Name;
         string classNamespaceSnippet = cl.ContainingNamespace.IsGlobalNamespace ? string.Empty : $"namespace {cl.ContainingNamespace.ToDisplayString(FormatWithoutNullable)};";  // empty for global namespace
@@ -70,7 +70,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
             """);
 
-        featureDispatcher.CreateClassFileUsings(sb);
+        featureDispatcher.CreateClassFileUsings(sb, featureTypes);
         
         sb.AppendLine(
             $$"""
@@ -81,7 +81,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
             partial class {{className}}
             """);
 
-        featureDispatcher.CreateClassFileInterfaces(sb, className);
+        featureDispatcher.CreateClassFileInterfaces(sb, className, featureTypes);
 
         sb.AppendLine(
             """
@@ -89,12 +89,12 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
             """);
 
-        featureDispatcher.CreateClassFileBody(sb, cl, className, hasLocalBaseClass);
+        featureDispatcher.CreateClassFileBody(sb, cl, className, hasLocalBaseClass, featureTypes);
         
         sb.AppendLine("}");
         sb.AppendLine();
 
-        featureDispatcher.CreateClassFileExtensions(sb, className);
+        featureDispatcher.CreateClassFileExtensions(sb, className, featureTypes);
 
         string hintName = cl.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", "").Replace("<", "_").Replace(">", "_");
         //AddSource($"{hintName}.g.cs", sb.ToString());
