@@ -1,23 +1,45 @@
-﻿namespace DeepExtensions.SourceGenerators;
+﻿namespace DeepExtensions.SourceGenerators.Features;
 
-partial class DeepExtensionsGenerator
+internal class DeepDbFeature : DeepFeatureBase
 {
-    private void AppendDeepDbUsings(StringBuilder sb)
+    private readonly INamedTypeSymbol DeepDbAttribute = null!;
+    private readonly INamedTypeSymbol DeepDbPropertyAttribute = null!;
+    private readonly INamedTypeSymbol DeepDbIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol DeepDbPrimaryKeyAttribute = null!;
+
+    public DeepDbFeature(GeneratorContext context) : base(context)
     {
-        sb.AppendLine(
-            $$"""
-            using System.Data;
-            using System.Data.Common;
-            """);
+        DeepDbAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbAttribute")!;
+        DeepDbPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPropertyAttribute")!;
+        DeepDbIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbIgnoreAttribute")!;
+        DeepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPrimaryKeyAttribute")!;
     }
 
-    private void AppendDeepDb(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDbAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Db)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Db;
+        }
+    }
+
+    public override string[] GetUsings() => [ "System.Data", "System.Data.Common" ];
+    
+
+    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.AppendLine("    #region Deep Db");
         sb.AppendLine();
 
         string tableName = GetAttributeStringValue(cl, DeepDbAttribute) ?? className;
-        
+
         List<string> insertColumnList = [];
         List<string> selectColumnList = [];
         List<string> primKeyColumnList = [];
@@ -30,7 +52,7 @@ partial class DeepExtensionsGenerator
                 primKeyColumnList.Add(p.PropName);
             }
             else
-            { 
+            {
                 selectColumnList.Add(p.PropName);
             }
         }
@@ -38,10 +60,10 @@ partial class DeepExtensionsGenerator
 
         string insertColumns = string.Join(", ", insertColumnList.Select(c => $"\\\"{c}\\\""));
         string selectColumns = string.Join(", ", selectColumnList.Select(c => $"\\\"{c}\\\""));
-        
+
         string insertParams = string.Join(", ", insertColumnList.Select(c => $"@{c}"));
         string selectParams = string.Join(", ", selectColumnList.Select(c => $"@{c}"));
-        
+
         string updateSet = string.Join(", ", insertColumnList.Select(c => $"\\\"{c}\\\" = @{c}"));
 
         sb.AppendLine(
@@ -62,12 +84,12 @@ partial class DeepExtensionsGenerator
         foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
         {
             if (GetAttributeBoolValue(p.Prop, DeepDbPrimaryKeyAttribute) ?? false)
-            { 
+            {
                 continue; // Skip auto-generated primary key properties
             }
 
             string propertyName = p.PropName;
-            string columnName = GetAttributeStringValue(p.Prop, DeepDbPropertyAttribute) ?? propertyName;   
+            string columnName = GetAttributeStringValue(p.Prop, DeepDbPropertyAttribute) ?? propertyName;
             sb.AppendLine($"        command.AddParameter(parameterPrefix + \"{columnName}\", {propertyName});");
         }
 
@@ -125,9 +147,9 @@ partial class DeepExtensionsGenerator
 
             sb.AppendLine($"                break;");
         }
-        
+
         sb.Append(
-            $$"""
+            """
                         }
                     }
 
@@ -137,11 +159,9 @@ partial class DeepExtensionsGenerator
                 #endregion
            
             """);
-
-       
     }
 
-    private void AppendDeepDbExtensions(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CreateClassFileExtensions(StringBuilder sb, string className)
     {
         sb.AppendLine(
             $$"""
@@ -162,7 +182,5 @@ partial class DeepExtensionsGenerator
                 //}     
             }
             """);
-
-       
     }
 }

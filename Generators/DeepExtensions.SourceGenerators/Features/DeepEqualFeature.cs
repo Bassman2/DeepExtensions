@@ -1,8 +1,29 @@
-﻿namespace DeepExtensions.SourceGenerators;
+﻿namespace DeepExtensions.SourceGenerators.Features;
 
-partial class DeepExtensionsGenerator
+internal class DeepEqualFeature : DeepFeatureBase
 {
-    private void AppendDeepEqual(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public INamedTypeSymbol DeepEqualAttribute = null!;
+    public INamedTypeSymbol DeepEqualIgnoreAttribute = null!;
+
+    public DeepEqualFeature(GeneratorContext context) : base(context)
+    {
+        DeepEqualAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualAttribute")!;
+        DeepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualIgnoreAttribute")!;
+    }
+
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
+        {
+            // recursive over all base and property classes
+            RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, GenFlags.Equal);
+        }
+    }
+
+    public override string[] GetInterfaces(string className) => [$"IDeepEqual<{className}>"];
+
+
+    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.Append(
             $$"""
@@ -35,7 +56,7 @@ partial class DeepExtensionsGenerator
             sb.AppendLine($"            base.IsDeepEqualCore(other, visited) &&");
         }
 
-        foreach (var p in LoopOverProperties(cl, DeepCopyIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, DeepEqualIgnoreAttribute))
         {
             sb.Append("            ");
             sb.AppendLine(p.PropType switch

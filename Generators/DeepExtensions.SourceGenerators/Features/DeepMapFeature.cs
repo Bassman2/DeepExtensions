@@ -1,8 +1,38 @@
-﻿namespace DeepExtensions.SourceGenerators;
+﻿using static DeepExtensions.SourceGenerators.DeepExtensionsGenerator;
 
-partial class DeepExtensionsGenerator
+namespace DeepExtensions.SourceGenerators.Features;
+
+internal class DeepMapFeature : DeepFeatureBase
 {
-    private void AppendDeepMap(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    private readonly INamedTypeSymbol DeepMapAttribute = null!;
+    private readonly INamedTypeSymbol DeepMapIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol DeepMapPropertyAttribute = null!;
+    private readonly INamedTypeSymbol DeepMapListPropertyAttribute = null!;
+
+    public DeepMapFeature(GeneratorContext context) : base(context)
+    {
+        DeepMapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapAttribute")!;
+        DeepMapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapPropertyAttribute")!;
+        DeepMapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapIgnoreAttribute")!;
+        DeepMapListPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapListPropertyAttribute")!;
+    }
+
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Map)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Map;
+        }
+    }
+
+    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         var attr = GetAttribute(cl, DeepMapAttribute!);
         string modelType = attr != null ? attr.ConstructorArguments.FirstOrDefault().Value?.ToString() ?? "" : string.Empty;
@@ -21,7 +51,7 @@ partial class DeepExtensionsGenerator
                     Model = model;
 
             """);
-        
+
         foreach (var p in propertyList)
         {
             var propAttr = GetAttribute(p.Prop, DeepMapListPropertyAttribute);
@@ -70,6 +100,39 @@ partial class DeepExtensionsGenerator
                 }
             }
         }
+    }
+
+    public string CreateMapConstructorLine(PropertyData propertyData)
+    {
+        return //$"        // {propertyData.DataType}: vmName: {propertyData.ViewModelPropertyName} vmType: {propertyData.ViewModelPropertyType.TrimEnd('?')} mName: {propertyData.ModelPropertyName} mType: {propertyData.ModelPropertyType.TrimEnd('?')} converter: {propertyData.Converter}\r\n" +
+            propertyData.DataType switch
+            {
+                DataType.Error => string.Empty,
+                DataType.Simple =>
+                    $"        {propertyData.ViewModelPropertyName} = model.{propertyData.ModelPropertyName};",
+                DataType.Model =>
+                    $"        {propertyData.ViewModelPropertyName} = model.{propertyData.ModelPropertyName} != null ? new {propertyData.ViewModelPropertyType.TrimEnd('?')}(model.{propertyData.ModelPropertyName}) : new {propertyData.ViewModelPropertyType.TrimEnd('?')}(new ());",
+                DataType.List =>
+                    $$"""
+                                {{propertyData.ViewModelPropertyName}} = [.. model.{{propertyData.ModelPropertyName}}];
+                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
+                        """,
+                DataType.Special =>
+                    $$"""
+                                {{propertyData.ViewModelPropertyName}} = [.. (model ?? []).Select(m => new {{propertyData.ViewModelPropertyType.TrimEnd('?')}}(m))];
+                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
+                        """,
+                DataType.ModelList =>
+                      $$"""
+                                {{propertyData.ViewModelPropertyName}} = [.. (model.{{propertyData.ModelPropertyName}} ?? []).Select(m => new {{propertyData.ViewModelPropertyType.TrimEnd('?')}}(m))];
+                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
+                        """,
+                DataType.ConverterFunc =>
+                    $"        {propertyData.ViewModelPropertyName} = Get{propertyData.Converter}(model.{propertyData.ModelPropertyName});",
+                DataType.ConverterClass =>
+                    $"        {propertyData.ViewModelPropertyName} = ({propertyData.ViewModelPropertyType.TrimEnd('?')})(new {propertyData.Converter}()).Convert(model.{propertyData.ModelPropertyName});",
+                _ => throw new ArgumentOutOfRangeException(nameof(propertyData.DataType), propertyData.DataType, null)
+            };
     }
 
     public string CreateMapSetterMethods(PropertyData propertyData)
@@ -236,42 +299,6 @@ partial class DeepExtensionsGenerator
                 _ => throw new ArgumentOutOfRangeException(nameof(propertyData.DataType), propertyData.DataType, null)
             };
     }
-
-
-
-    public string CreateMapConstructorLine(PropertyData propertyData)
-    {
-        return //$"        // {propertyData.DataType}: vmName: {propertyData.ViewModelPropertyName} vmType: {propertyData.ViewModelPropertyType.TrimEnd('?')} mName: {propertyData.ModelPropertyName} mType: {propertyData.ModelPropertyType.TrimEnd('?')} converter: {propertyData.Converter}\r\n" +
-            propertyData.DataType switch
-            {
-                DataType.Error => string.Empty,
-                DataType.Simple =>
-                    $"        {propertyData.ViewModelPropertyName} = model.{propertyData.ModelPropertyName};",
-                DataType.Model =>
-                    $"        {propertyData.ViewModelPropertyName} = model.{propertyData.ModelPropertyName} != null ? new {propertyData.ViewModelPropertyType.TrimEnd('?')}(model.{propertyData.ModelPropertyName}) : new {propertyData.ViewModelPropertyType.TrimEnd('?')}(new ());",
-                DataType.List =>
-                    $$"""
-                                {{propertyData.ViewModelPropertyName}} = [.. model.{{propertyData.ModelPropertyName}}];
-                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
-                        """,
-                DataType.Special =>
-                    $$"""
-                                {{propertyData.ViewModelPropertyName}} = [.. (model ?? []).Select(m => new {{propertyData.ViewModelPropertyType.TrimEnd('?')}}(m))];
-                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
-                        """,
-                DataType.ModelList =>
-                      $$"""
-                                {{propertyData.ViewModelPropertyName}} = [.. (model.{{propertyData.ModelPropertyName}} ?? []).Select(m => new {{propertyData.ViewModelPropertyType.TrimEnd('?')}}(m))];
-                                {{propertyData.ViewModelPropertyName}}.CollectionChanged += On{{propertyData.ViewModelPropertyName}}CollectionChanged;
-                        """,
-                DataType.ConverterFunc =>
-                    $"        {propertyData.ViewModelPropertyName} = Get{propertyData.Converter}(model.{propertyData.ModelPropertyName});",
-                DataType.ConverterClass =>
-                    $"        {propertyData.ViewModelPropertyName} = ({propertyData.ViewModelPropertyType.TrimEnd('?')})(new {propertyData.Converter}()).Convert(model.{propertyData.ModelPropertyName});",
-                _ => throw new ArgumentOutOfRangeException(nameof(propertyData.DataType), propertyData.DataType, null)
-            };
-    }
-
     public enum DataType { Error, Simple, Model, List, Special, ModelList, ConverterFunc, ConverterClass }
 
     public DataType GetDataType(IPropertySymbol prop, AttributeData propAttr)
@@ -412,11 +439,5 @@ partial class DeepExtensionsGenerator
     public bool HasNamedArgument(AttributeData data, string name) => data.NamedArguments.Any(a => a.Key == name);
 
     public KeyValuePair<string, TypedConstant>? GetNamedArgument(AttributeData data, string name) => data.NamedArguments.FirstOrDefault(a => a.Key == name);
-
-
-    public AttributeData? GetAttribute(INamedTypeSymbol obj, INamedTypeSymbol attribute)
-    {
-        return obj.GetAttributes().FirstOrDefault(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute));
-    }
 
 }

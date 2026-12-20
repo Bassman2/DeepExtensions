@@ -1,8 +1,28 @@
-﻿namespace DeepExtensions.SourceGenerators;
+﻿namespace DeepExtensions.SourceGenerators.Features;
 
-partial class DeepExtensionsGenerator
+internal class DeepCopyFeature : DeepFeatureBase
 {
-    private void AppendDeepCopy(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public INamedTypeSymbol DeepCopyAttribute = null!;
+    public INamedTypeSymbol DeepCopyIgnoreAttribute = null!;
+
+    public DeepCopyFeature(GeneratorContext context) : base(context)
+    {
+        DeepCopyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyAttribute")!;
+        DeepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
+    }
+
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepCopyAttribute))))
+        {
+            // recursive over all base and property classes
+            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, GenFlags.Copy);
+        }
+    }
+
+    public override string[] GetInterfaces(string className) => [$"IDeepCopy<{className}>"];
+
+    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.Append(
             $$"""
@@ -62,5 +82,4 @@ partial class DeepExtensionsGenerator
 
             """);
     }
-
 }

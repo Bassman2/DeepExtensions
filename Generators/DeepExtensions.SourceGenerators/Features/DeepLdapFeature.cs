@@ -1,23 +1,38 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
 
-namespace DeepExtensions.SourceGenerators;
+namespace DeepExtensions.SourceGenerators.Features;
 
-partial class DeepExtensionsGenerator
+internal class DeepLdapFeature : DeepFeatureBase
 {
-    private void AppendDeepLdapUsings(StringBuilder sb)
+    private readonly INamedTypeSymbol DeepLdapAttribute = null!;
+    private readonly INamedTypeSymbol DeepLdapPropertyAttribute = null!;
+    private readonly INamedTypeSymbol DeepLdapIgnoreAttribute = null!;
+
+    public DeepLdapFeature(GeneratorContext context) : base(context)
     {
-        sb.AppendLine(
-            $$"""
-            using System.Collections.Generic;
-            using System.Text;
-            using System.Linq;
-            using System.Runtime.CompilerServices;
-            using System.DirectoryServices.Protocols;
-            using System.Globalization;
-            """);
+        DeepLdapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapAttribute")!;
+        DeepLdapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapPropertyAttribute")!;
+        DeepLdapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapIgnoreAttribute")!;
     }
 
-    private class LdapProperty(string propName, string ldapAttributeName, IPropertySymbol prop) 
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    {
+        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepLdapAttribute))))
+        {
+            // throw error message if class is not partial
+            EnsureIsPartial(cl);
+
+            // already in the collection with this flag
+            if (Contains(classCollection, cl, GenFlags.Ldap)) continue;
+
+            // add to collection
+            GetOrCreate(classCollection, cl).Flags |= GenFlags.Ldap;
+        }
+    }
+
+    private class LdapProperty(string propName, string ldapAttributeName, IPropertySymbol prop)
     {
         public string PropName { get; } = propName;
         public string LdapAttributeName { get; } = ldapAttributeName;
@@ -31,17 +46,24 @@ partial class DeepExtensionsGenerator
         {
             ldapProperties.Add(
                 new LdapProperty(
-                    p.PropName, 
-                    GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? p.PropName, 
+                    p.PropName,
+                    GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? p.PropName,
                     p.Prop));
         }
         return ldapProperties;
     }
+    public override string[] GetUsings()
+        => [ "System.Collections.Generic",
+            "System.Text",
+            "System.Linq",
+            "System.Runtime.CompilerServices",
+            "System.DirectoryServices.Protocols",
+            "System.Globalization" ];
 
-    private void AppendDeepLdap(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         var ldapProperties = ScanPropertiesLdap(cl);
-        
+
         string ldapAttributes = string.Join(", ", ldapProperties.Select(c => $"\"{c.LdapAttributeName}\""));
 
         sb.AppendLine(
@@ -190,7 +212,7 @@ partial class DeepExtensionsGenerator
             sb.AppendLine($"                break;");
         }
         sb.AppendLine(
-            $$"""
+            """
                         }
                     }
                     return result;
@@ -201,9 +223,8 @@ partial class DeepExtensionsGenerator
             """);
     }
 
-    private void AppendDeepLdapExtensions(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CreateClassFileExtensions(StringBuilder sb, string className)
     {
-
         sb.AppendLine(
             $$"""
             public static class {{className}}LdapExtensions
