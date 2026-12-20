@@ -20,6 +20,7 @@ internal class DeepCopyFeature : DeepFeatureBase
         }
     }
 
+    public override string[] GetInterfaces(string className) => [$"IDeepCopy<{className}>"];
 
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {

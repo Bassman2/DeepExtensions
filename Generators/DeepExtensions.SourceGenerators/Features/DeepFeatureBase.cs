@@ -6,9 +6,6 @@ internal abstract class DeepFeatureBase
 
     protected SourceProductionContext Context { get; }
 
-
-
-
     private readonly INamedTypeSymbol DeepMapListPropertyAttribute = null!;
 
     //private const string DeepMapPropertyAttributeName = "DeepExtensions.DeepMapPropertyAttribute";
@@ -29,10 +26,11 @@ internal abstract class DeepFeatureBase
     }
 
     public abstract void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection);
-    
-    public virtual void CreateClassFileUsings(StringBuilder sb)
-    { }
 
+    public virtual string[] GetUsings() => [];
+
+    public virtual string[] GetInterfaces(string className) => [];
+    
     public virtual void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     { }
 

@@ -52,19 +52,13 @@ internal class DeepLdapFeature : DeepFeatureBase
         }
         return ldapProperties;
     }
-
-    public override void CreateClassFileUsings(StringBuilder sb)
-    {
-        sb.AppendLine(
-            """
-            using System.Collections.Generic;
-            using System.Text;
-            using System.Linq;
-            using System.Runtime.CompilerServices;
-            using System.DirectoryServices.Protocols;
-            using System.Globalization;
-            """);
-    }
+    public override string[] GetUsings()
+        => [ "System.Collections.Generic",
+            "System.Text",
+            "System.Linq",
+            "System.Runtime.CompilerServices",
+            "System.DirectoryServices.Protocols",
+            "System.Globalization" ];
 
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {

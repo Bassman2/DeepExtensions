@@ -36,8 +36,19 @@ internal sealed class DeepFeatureDispatcher
          => allFeatures.ForEach(f => f.CollectClasses(allClasses, classCollection));
 
     public void CreateClassFileUsings(StringBuilder sb)
-        => allFeatures.ForEach(f => f.CreateClassFileUsings(sb));
+    {
+        var list = allFeatures.SelectMany(f => f.GetUsings()).Distinct();
+        string str = string.Join("\r\n", list.Select(u => $"using {u};"));
+        sb.AppendLine(str);
+    }
 
+    public void CreateClassFileInterfaces(StringBuilder sb, string className)
+    {
+        var list = allFeatures.SelectMany(f => f.GetInterfaces(className)).Distinct();
+        string str = string.Join("\r\n", list);
+        sb.AppendLine(str);
+    }
+       
 
     public void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
         => allFeatures.ForEach(f => f.CreateClassFileBody(sb, cl, className, hasLocalBaseClass));

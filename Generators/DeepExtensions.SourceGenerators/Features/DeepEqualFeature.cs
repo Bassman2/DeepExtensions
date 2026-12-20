@@ -20,6 +20,9 @@ internal class DeepEqualFeature : DeepFeatureBase
         }
     }
 
+    public override string[] GetInterfaces(string className) => [$"IDeepEqual<{className}>"];
+
+
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.Append(

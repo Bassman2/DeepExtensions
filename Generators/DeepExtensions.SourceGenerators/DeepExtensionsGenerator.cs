@@ -28,17 +28,12 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
     private void Execute(SourceProductionContext context, (Compilation Left, ImmutableArray<BaseTypeDeclarationSyntax> Right) tuple)
     {
-        Context = context;
-        Compilation = tuple.Left;
-        Syntax = tuple.Right;
-
-
         GeneratorContext generatorContext = new(context, tuple.Left, tuple.Right);
         DeepFeatureDispatcher featureDispatcher = new(generatorContext);
 
         List<INamedTypeSymbol> allClasses = [..
-            Syntax.OfType<ClassDeclarationSyntax>().
-            Select(c => Compilation.GetSemanticModel(c.SyntaxTree).
+            tuple.Right.OfType<ClassDeclarationSyntax>().            // tuple.Right = syntax
+            Select(c => tuple.Left.GetSemanticModel(c.SyntaxTree).   // tuple.Left = compilation
             GetDeclaredSymbol(c)).
             Distinct(SymbolEqualityComparer.Default).
             OfType<INamedTypeSymbol>()];
@@ -49,15 +44,14 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
         foreach (var cl in classCollection)
         {
-            CreateDeepClassFile(featureDispatcher, cl.Key, cl.Value.Flags);
+            CreateDeepClassFile(context, featureDispatcher, cl.Key, cl.Value.Flags);
         }
     }
 
-    private void CreateDeepClassFile(DeepFeatureDispatcher featureDispatcher, INamedTypeSymbol cl, GenFlags flags)
+    private void CreateDeepClassFile(SourceProductionContext context, DeepFeatureDispatcher featureDispatcher, INamedTypeSymbol cl, GenFlags flags)
     {
         string className = cl.Name;
         string classNamespaceSnippet = cl.ContainingNamespace.IsGlobalNamespace ? string.Empty : $"namespace {cl.ContainingNamespace.ToDisplayString(FormatWithoutNullable)};";  // empty for global namespace
-        string interfacesSnippet = CreateInterfacesSnippet(className, flags);
         bool hasLocalBaseClass =
             cl.BaseType != null &&                                      // check if it has a base class
             cl.BaseType.SpecialType != SpecialType.System_Object &&     // check if base class is not object
@@ -77,15 +71,20 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
             """);
 
         featureDispatcher.CreateClassFileUsings(sb);
-              
-
+        
         sb.AppendLine(
             $$"""
             using DeepExtensions;
             
             {{classNamespaceSnippet}}
 
-            partial class {{className}} {{interfacesSnippet}}
+            partial class {{className}}
+            """);
+
+        featureDispatcher.CreateClassFileInterfaces(sb, className);
+
+        sb.AppendLine(
+            """
             {
 
             """);
@@ -98,61 +97,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
         featureDispatcher.CreateClassFileExtensions(sb, className);
 
         string hintName = cl.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", "").Replace("<", "_").Replace(">", "_");
-        AddSource($"{hintName}.g.cs", sb.ToString());
-    }
-
-    private string CreateInterfacesSnippet(string className, GenFlags flags)
-    {
-        string[] interfaces = [
-            .. flags.HasFlag(GenFlags.Copy) ? [$"IDeepCopy<{className}>"] : Array.Empty<string>(),
-            .. flags.HasFlag(GenFlags.Equal) ? [$"IDeepEqual<{className}>"] : Array.Empty<string>(),
-            ];
-        return interfaces.Length > 0 ? $" : {string.Join(", ", interfaces)}" : string.Empty;
-    }
-
-    protected SourceProductionContext Context { get; private set; }
-
-    protected Compilation Compilation { get; private set; } = null!;
-
-    protected ImmutableArray<BaseTypeDeclarationSyntax> Syntax { get; private set; }
-
-    //protected ImmutableArray<ClassDeclarationSyntax> Classes { get; private set; }
-    //protected ClassDeclarationSyntax[] Classes { get; private set; } = [];
-
-    //protected EnumDeclarationSyntax[] Enums { get; private set; } = [];
-
-    
-    public void AddSource(string hintName, string source) => Context.AddSource(hintName, source);
-
-    //public override IEnumerable<Attribute> Attributes => Compilation.Assembly.GetAttributes().Select(a => new Attribute(a));
-
-    public static string? FirstLetterToLower(string? str)
-    {
-        if (str == null)
-        {
-            return null;
-        }
-
-        if (str.Length == 1)
-        {
-            return str.ToLower();
-        }
-
-        return char.ToLower(str[0]) + str.Substring(1);
-    }
-
-    public static string? FirstLetterToUpper(string? str)
-    {
-        if (str == null)
-        {
-            return null;
-        }
-
-        if (str.Length == 1)
-        {
-            return str.ToLower();
-        }
-
-        return char.ToUpper(str[0]) + str.Substring(1);
+        //AddSource($"{hintName}.g.cs", sb.ToString());
+        context.AddSource($"{hintName}.g.cs", sb.ToString());
     }
 }

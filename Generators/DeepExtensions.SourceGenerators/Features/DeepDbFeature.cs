@@ -30,14 +30,8 @@ internal class DeepDbFeature : DeepFeatureBase
         }
     }
 
-    public override void CreateClassFileUsings(StringBuilder sb)
-    {
-        sb.AppendLine(
-            """
-            using System.Data;
-            using System.Data.Common;
-            """);
-    }
+    public override string[] GetUsings() => [ "System.Data", "System.Data.Common" ];
+    
 
     public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
