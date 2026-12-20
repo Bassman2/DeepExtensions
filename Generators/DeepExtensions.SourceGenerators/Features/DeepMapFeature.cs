@@ -9,7 +9,7 @@ internal class DeepMapFeature : DeepFeatureBase
     private readonly INamedTypeSymbol DeepMapPropertyAttribute = null!;
     private readonly INamedTypeSymbol DeepMapListPropertyAttribute = null!;
 
-    public DeepMapFeature(GeneratorContext context) : base(context)
+    public DeepMapFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
         DeepMapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapAttribute")!;
         DeepMapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapPropertyAttribute")!;
@@ -25,10 +25,10 @@ internal class DeepMapFeature : DeepFeatureBase
             EnsureIsPartial(cl);
 
             // already in the collection with this flag
-            if (Contains(classCollection, cl, GenFlags.Map)) continue;
+            if (Contains(classCollection, cl, DeepFeatureTypes.Map)) continue;
 
             // add to collection
-            GetOrCreate(classCollection, cl).Flags |= GenFlags.Map;
+            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Map;
         }
     }
 

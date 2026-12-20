@@ -3,24 +3,26 @@
 internal abstract class DeepFeatureBase
 {
     protected Compilation Compilation { get; }
-
+    
     protected SourceProductionContext Context { get; }
+
+    public string FeatureName { get; }
+
+    public DeepFeatureTypes FeatureType { get; }
 
     private readonly INamedTypeSymbol DeepMapListPropertyAttribute = null!;
 
-    //private const string DeepMapPropertyAttributeName = "DeepExtensions.DeepMapPropertyAttribute";
-    //private const string DeepMapListPropertyAttributeName = "DeepExtensions.DeepMapListPropertyAttribute";
-
-    //private INamedTypeSymbol DeepMapAttribute = null!;
-    //private INamedTypeSymbol DeepMapIgnoreAttribute = null!;
     private readonly INamedTypeSymbol DeepMapPropertyAttribute = null!;
 
 
-    public DeepFeatureBase(GeneratorContext generatorContext)
+    public DeepFeatureBase(GeneratorContext generatorContext, string featureName, DeepFeatureTypes featureType)
     {
         Compilation = generatorContext.Compilation;
         Context = generatorContext.Context;
+        FeatureName = featureName;
+        FeatureType = featureType;
 
+        // TODO remove 
         DeepMapListPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapListPropertyAttribute")!;
         DeepMapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapPropertyAttribute")!;
     }
@@ -174,7 +176,7 @@ internal abstract class DeepFeatureBase
 
     #region CollectClasses
 
-    public void RecursiveScan(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, INamedTypeSymbol ignoreAttr, GenFlags flag)
+    public void RecursiveScan(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
     {
         // throw error message if class is not partial
         EnsureIsPartial(cl);
@@ -183,7 +185,7 @@ internal abstract class DeepFeatureBase
         if (Contains(classCollection, cl, flag)) return;
 
         // add to collection
-        GetOrCreate(classCollection, cl).Flags |= flag;
+        GetOrCreate(classCollection, cl).FeatureTypes |= flag;
 
 
         // loop over all base classes inside this assembly (DeclaringSyntaxReferences.Length > 0)
@@ -238,7 +240,7 @@ internal abstract class DeepFeatureBase
         //}
     }
 
-    private void ScanType(Dictionary<INamedTypeSymbol, GenData> classCollection, ITypeSymbol type, INamedTypeSymbol ignoreAttr, GenFlags flag)
+    private void ScanType(Dictionary<INamedTypeSymbol, GenData> classCollection, ITypeSymbol type, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
     {
         if (type is IArrayTypeSymbol arrayType)
         {
@@ -287,9 +289,9 @@ internal abstract class DeepFeatureBase
         }
     }
 
-    protected bool Contains(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, GenFlags flag)
+    protected bool Contains(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, DeepFeatureTypes flag)
     {
-        return classCollection.TryGetValue(cl, out var data) && data.Flags.HasFlag(flag);
+        return classCollection.TryGetValue(cl, out var data) && data.FeatureTypes.HasFlag(flag);
     }
 
     protected GenData GetOrCreate(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl)
@@ -309,7 +311,7 @@ internal abstract class DeepFeatureBase
     //    sb.AppendLine("/*");
     //    foreach (var cl in classCollection.OrderBy(c => c.Key.ToDisplayString()))
     //    {
-    //        sb.AppendLine($"{cl.Key.ToDisplayString()} : {cl.Value.Flags}");
+    //        sb.AppendLine($"{cl.Key.ToDisplayString()} : {cl.Value.FeatureTypes}");
     //    }
 
     //    sb.AppendLine("*/");

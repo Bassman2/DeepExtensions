@@ -22,12 +22,12 @@ internal sealed class DeepFeatureDispatcher
     public DeepFeatureDispatcher(GeneratorContext generatorContext)
     {
         allFeatures = [
-            new DeepCopyFeature(generatorContext),
-            new DeepEqualFeature(generatorContext),
-            new DeepMapFeature(generatorContext),
-            new DeepDbFeature(generatorContext),
-            new DeepLdapFeature(generatorContext),
-            new DeepDtoFeature(generatorContext)
+            new DeepCopyFeature(generatorContext, "DeepCopy", DeepFeatureTypes.Copy),
+            new DeepEqualFeature(generatorContext, "DeepEqual", DeepFeatureTypes.Equal),
+            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
+            new DeepDbFeature(generatorContext, "DeepDb", DeepFeatureTypes.Db),
+            new DeepLdapFeature(generatorContext, "DeepLdap", DeepFeatureTypes.Ldap),
+            new DeepDtoFeature(generatorContext, "DeepDto", DeepFeatureTypes.Dto)
         ];
 
     }
@@ -35,28 +35,35 @@ internal sealed class DeepFeatureDispatcher
     public void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
          => allFeatures.ForEach(f => f.CollectClasses(allClasses, classCollection));
 
-    public void CreateClassFileUsings(StringBuilder sb)
+    public void CreateClassFileUsings(StringBuilder sb, DeepFeatureTypes flag)
     {
-        var list = allFeatures.SelectMany(f => f.GetUsings()).Distinct();
+        var list = allFeatures.Where(f => flag.HasFlag(f.FeatureType)).SelectMany(f => f.GetUsings()).Distinct();
         string str = string.Join("\r\n", list.Select(u => $"using {u};"));
         sb.AppendLine(str);
     }
 
-    public void CreateClassFileInterfaces(StringBuilder sb, string className)
+    public void CreateClassFileInterfaces(StringBuilder sb, string className, DeepFeatureTypes flag)
     {
-        var list = allFeatures.SelectMany(f => f.GetInterfaces(className)).Distinct();
-        string str = string.Join("\r\n", list);
-        sb.AppendLine(str);
+        var list = allFeatures.Where(f => flag.HasFlag(f.FeatureType)).SelectMany(f => f.GetInterfaces(className)).Distinct();
+        if (list.Any())
+        {
+            string str = string.Join(", ", list);
+            sb.AppendLine($": {str}");
+        }
+        else
+        { 
+            sb.AppendLine();
+        }
     }
        
 
-    public void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
-        => allFeatures.ForEach(f => f.CreateClassFileBody(sb, cl, className, hasLocalBaseClass));
+    public void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass, DeepFeatureTypes flag)
+        => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateClassFileBody(sb, cl, className, hasLocalBaseClass));
 
-    public void CreateClassFileExtensions(StringBuilder sb, string className)
-         => allFeatures.ForEach(f => f.CreateClassFileExtensions(sb, className));
+    public void CreateClassFileExtensions(StringBuilder sb, string className, DeepFeatureTypes flag)
+         => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateClassFileExtensions(sb, className));
 
-    public void CreateAdditionalFiles()
-     => allFeatures.ForEach(f => f.CreateAdditionalFiles());
+    public void CreateAdditionalFiles(DeepFeatureTypes flag)
+     => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateAdditionalFiles());
 
 }

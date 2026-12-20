@@ -10,7 +10,7 @@ internal class DeepLdapFeature : DeepFeatureBase
     private readonly INamedTypeSymbol DeepLdapPropertyAttribute = null!;
     private readonly INamedTypeSymbol DeepLdapIgnoreAttribute = null!;
 
-    public DeepLdapFeature(GeneratorContext context) : base(context)
+    public DeepLdapFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
         DeepLdapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapAttribute")!;
         DeepLdapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapPropertyAttribute")!;
@@ -25,10 +25,10 @@ internal class DeepLdapFeature : DeepFeatureBase
             EnsureIsPartial(cl);
 
             // already in the collection with this flag
-            if (Contains(classCollection, cl, GenFlags.Ldap)) continue;
+            if (Contains(classCollection, cl, DeepFeatureTypes.Ldap)) continue;
 
             // add to collection
-            GetOrCreate(classCollection, cl).Flags |= GenFlags.Ldap;
+            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Ldap;
         }
     }
 
