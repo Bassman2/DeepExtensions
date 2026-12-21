@@ -32,7 +32,7 @@ internal class DeepMapFeature : DeepFeatureBase
         }
     }
 
-    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         var attr = GetAttribute(cl, DeepMapAttribute!);
         string modelType = attr != null ? attr.ConstructorArguments.FirstOrDefault().Value?.ToString() ?? "" : string.Empty;

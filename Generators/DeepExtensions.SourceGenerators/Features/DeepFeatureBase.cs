@@ -29,14 +29,21 @@ internal abstract class DeepFeatureBase
 
     public abstract void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection);
 
+#pragma warning disable IDE0060 // Remove unused parameter
+    public bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data) => true;
+#pragma warning restore IDE0060 // Remove unused parameter
+
     public virtual string[] GetUsings() => [];
 
     public virtual string[] GetInterfaces(string className) => [];
-    
-    public virtual void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+
+    public virtual void CreateEmptyConstructor(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     { }
 
-    public virtual void CreateClassFileExtensions(StringBuilder sb, string className)
+    public virtual void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    { }
+
+    public virtual void CreateExtensions(StringBuilder sb, string className)
     { }
 
     public virtual void CreateAdditionalFiles()

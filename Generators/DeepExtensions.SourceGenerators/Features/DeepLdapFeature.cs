@@ -60,7 +60,7 @@ internal class DeepLdapFeature : DeepFeatureBase
             "System.DirectoryServices.Protocols",
             "System.Globalization" ];
 
-    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         var ldapProperties = ScanPropertiesLdap(cl);
 
@@ -223,12 +223,11 @@ internal class DeepLdapFeature : DeepFeatureBase
             """);
     }
 
-    public override void CreateClassFileExtensions(StringBuilder sb, string className)
+    public override void CreateExtensions(StringBuilder sb, string className)
     {
+        using var _ = new Region(sb, FeatureName);
         sb.AppendLine(
             $$"""
-            public static class {{className}}LdapExtensions
-            {
                 public static {{className}} To{{className}}(this SearchResultEntry entry)
                 {
                     return {{className}}.FromSearchResultEntry(entry);
@@ -264,7 +263,6 @@ internal class DeepLdapFeature : DeepFeatureBase
                 {
                     return new SearchRequest(distinguishedName, ldapFilter, searchScope, {{className}}.LdapAttributes);
                 }
-            }
             """);
     }
 }

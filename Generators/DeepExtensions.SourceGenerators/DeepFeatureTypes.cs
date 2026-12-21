@@ -5,24 +5,24 @@ public enum DeepFeatureTypes
 {
     // flags with global class file scope
 
-    Copy  = 1 << 0, 
-    Equal = 1 << 1,     
-    Ldap  = 1 << 2, 
-    Db    = 1 << 3,     
-    Map   = 1 << 4,
+    Copy  = 1 << 0,
+    Db = 1 << 1,
+    Diff = 1 << 2,
+    Dto = 1 << 3,  // no global class
+    Equal = 1 << 4,     
+    Ldap  = 1 << 5,
+    Log = 1 << 6,
+    Map = 1 << 7,
+    Patch = 1 << 8,
+    Reset = 1 << 9,
+    Validate = 1 << 10,
 
     // planned
-    Diff = 1 << 5,
-    Patch = 1 << 6,
-    Validate = 1 << 7,
-    Reset = 1 << 8,
-    Log = 1 << 9,
 
-    GlobalClass = Copy | Equal | Ldap | Db | Map | Diff | Patch | Validate | Reset | Log,
+    GlobalClass = Copy | Db | Diff | Equal | Ldap | Log | Map |  Patch | Reset | Validate,
 
     // flags with own class file scope
 
-    Dto   = 1 << 10,
 };
 
 
