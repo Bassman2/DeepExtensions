@@ -7,10 +7,10 @@ Zero-reflection, AOT-compatible, and trimmable .NET source generation library th
 ## Core Capabilities
 
 - **DeepCopy** – Recursive object cloning with cycle detection.
-- **DeepEqual** – Recursive value-based object comparison.
-- **DeepMap** – Model-to-ViewModel synchronization with collections and custom converters.
 - **DeepDb** – Explicit database synchronization.
+- **DeepEqual** – Recursive value-based object comparison.
 - **DeepLdap** – Explicit LDAP synchronization.
+- **DeepMap** – Model-to-ViewModel synchronization with collections and custom converters.
 - **DeepDto** - 🚧 under construction
 - **DeepDiff** - 🚧 under construction
 - **DeepPath** - 🚧 under construction
@@ -51,10 +51,16 @@ Explore detailed attribute references, examples, and troubleshooting on the docu
 
 - **[Getting Started & Installation](https://bassman2.github.io/DeepExtensions/)**
 - **[DeepCopy Guide](https://bassman2.github.io/DeepExtensions/DeepCopy.html)**
-- **[DeepEqual Guide](https://bassman2.github.io/DeepExtensions/DeepEqual.html)**
-- **[DeepMap Guide](https://bassman2.github.io/DeepExtensions/DeepMap.html)**
 - **[DeepDb Guide](https://bassman2.github.io/DeepExtensions/DeepDb.html)**
+- **[DeepDiff Guide](https://bassman2.github.io/DeepExtensions/DeepDiff.html)**
+- **[DeepDto Guide](https://bassman2.github.io/DeepExtensions/DeepDto.html)**
+- **[DeepEqual Guide](https://bassman2.github.io/DeepExtensions/DeepEqual.html)**
 - **[DeepLdap Guide](https://bassman2.github.io/DeepExtensions/DeepLdap.html)**
+- **[DeepLog Guide](https://bassman2.github.io/DeepExtensions/DeepLog.html)**
+- **[DeepMap Guide](https://bassman2.github.io/DeepExtensions/DeepMap.html)**
+- **[DeepPatch Guide](https://bassman2.github.io/DeepExtensions/DeepPatch.html)**
+- **[DeepReset Guide](https://bassman2.github.io/DeepExtensions/DeepReset.html)**
+- **[DeepValidate Guide](https://bassman2.github.io/DeepExtensions/DeepValidate.html)**
 - **[Troubleshooting & Diagnostics](https://bassman2.github.io/DeepExtensions/)**
 
 ## License
