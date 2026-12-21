@@ -47,30 +47,39 @@ It eliminates boilerplate code with this core features:
 [https://www.nuget.org/packages/DeepExtensions](https://www.nuget.org/packages/DeepExtensions)
 
 #### PackageReference
+
 ```xml
-<PackageReference Include="DeepExtensions" Version="0.5.0" />
+<PackageReference Include="DeepExtensions" />
 ```
 
 #### .NET CLI-Befehl 
+
 ```bash
 > dotnet add package DeepExtensions
 ```
 
 ## Built-in Roslyn analyzers & clear compiler diagnostics
+
 * DEEPGEN001 Class is not partial
 
-## Problems and Sulution
+## Problems and Solutions
+
 * In the event of issues caused by duplicate generation in nested libraries, the following may help:
+
 ```xml
 <PackageReference Include="DeepExtensions" Version="0.5.0" PrivateAssets="all" />
 ```
+
 * On: error CS0757: A partial method may not have multiple implementing declarations
 
 Use:
+
 ```cs
 partial void OnPropertyNameChanged(string oldValue, string newValue)
 ```
+
 instead of:
+
 ```cs
 partial void OnPropertyNameChanged(string oldValue)
 ```
