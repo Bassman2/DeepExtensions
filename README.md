@@ -13,7 +13,7 @@ Zero-reflection, AOT-compatible, and trimmable .NET source generation library th
 - **DeepMap** – Model-to-ViewModel synchronization with collections and custom converters.
 - **DeepDto** - 🚧 under construction
 - **DeepDiff** - 🚧 under construction
-- **DeepPath** - 🚧 under construction
+- **DeepPatch** - 🚧 under construction
 - **DeepValidate** - 🚧 under construction
 - **DeepReset** - 🚧 under construction
 - **DeepLog** - 🚧 under construction
