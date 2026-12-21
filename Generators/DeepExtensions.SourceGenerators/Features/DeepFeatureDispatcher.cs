@@ -23,11 +23,16 @@ internal sealed class DeepFeatureDispatcher
     {
         allFeatures = [
             new DeepCopyFeature(generatorContext, "DeepCopy", DeepFeatureTypes.Copy),
-            new DeepEqualFeature(generatorContext, "DeepEqual", DeepFeatureTypes.Equal),
-            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
             new DeepDbFeature(generatorContext, "DeepDb", DeepFeatureTypes.Db),
+            new DeepDiffFeature(generatorContext, "DeepDiff", DeepFeatureTypes.Diff),
+            new DeepDtoFeature(generatorContext, "DeepDto", DeepFeatureTypes.Dto),
+            new DeepEqualFeature(generatorContext, "DeepEqual", DeepFeatureTypes.Equal),
             new DeepLdapFeature(generatorContext, "DeepLdap", DeepFeatureTypes.Ldap),
-            new DeepDtoFeature(generatorContext, "DeepDto", DeepFeatureTypes.Dto)
+            new DeepLogFeature(generatorContext, "DeepLog", DeepFeatureTypes.Log),
+            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
+            new DeepPatchFeature(generatorContext, "DeepPatch", DeepFeatureTypes.Patch),
+            new DeepResetFeature(generatorContext, "DeepReset", DeepFeatureTypes.Reset),
+            new DeepValidateFeature(generatorContext, "DeepValidate", DeepFeatureTypes.Validate)
         ];
 
     }
