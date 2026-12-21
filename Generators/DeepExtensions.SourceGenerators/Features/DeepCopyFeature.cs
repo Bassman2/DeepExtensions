@@ -19,6 +19,16 @@ internal class DeepCopyFeature : DeepFeatureBase
             RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, DeepFeatureTypes.Copy);
         }
     }
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    {
+        if (!IsPartial(cl))
+        {
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepCopyNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
+        }
+        return true;
+    }
 
     public override string[] GetInterfaces(string className) => [$"IDeepCopy<{className}>"];
 

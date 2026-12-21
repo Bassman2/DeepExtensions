@@ -21,15 +21,23 @@ internal class DeepLdapFeature : DeepFeatureBase
     {
         foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepLdapAttribute))))
         {
-            // throw error message if class is not partial
-            EnsureIsPartial(cl);
-
             // already in the collection with this flag
             if (Contains(classCollection, cl, DeepFeatureTypes.Ldap)) continue;
 
             // add to collection
             GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Ldap;
         }
+    }
+
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    {
+        if (!IsPartial(cl))
+        {
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepLdapNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
+        }
+        return true;
     }
 
     private class LdapProperty(string propName, string ldapAttributeName, IPropertySymbol prop)

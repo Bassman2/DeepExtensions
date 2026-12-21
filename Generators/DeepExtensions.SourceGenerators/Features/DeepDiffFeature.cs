@@ -19,4 +19,15 @@ internal class DeepDiffFeature : DeepFeatureBase
     {
         
     }
+
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    {
+        if (!IsPartial(cl))
+        {
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepDiffNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
+        }
+        return true;
+    }
 }

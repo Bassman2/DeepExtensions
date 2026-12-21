@@ -29,9 +29,9 @@ internal abstract class DeepFeatureBase
 
     public abstract void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection);
 
-#pragma warning disable IDE0060 // Remove unused parameter
-    public bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data) => true;
-#pragma warning restore IDE0060 // Remove unused parameter
+//#pragma warning disable IDE0060 // Remove unused parameter
+    public virtual bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data) => true;
+//#pragma warning restore IDE0060 // Remove unused parameter
 
     public virtual string[] GetUsings() => [];
 
@@ -186,7 +186,7 @@ internal abstract class DeepFeatureBase
     public void RecursiveScan(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
     {
         // throw error message if class is not partial
-        EnsureIsPartial(cl);
+        //EnsureIsPartial(cl);
 
         // already in the collection with this flag
         if (Contains(classCollection, cl, flag)) return;
@@ -274,7 +274,7 @@ internal abstract class DeepFeatureBase
         }
     }
 
-    private bool IsPartial(INamedTypeSymbol cl)
+    protected bool IsPartial(INamedTypeSymbol cl)
     {
         return cl.DeclaringSyntaxReferences
             .Select(syntaxRef => syntaxRef.GetSyntax())
@@ -287,14 +287,14 @@ internal abstract class DeepFeatureBase
         return cl.DeclaringSyntaxReferences.Length > 0;
     }
 
-    protected void EnsureIsPartial(INamedTypeSymbol cl)
-    {
-        if (!IsPartial(cl))
-        {
-            var location = cl.Locations.FirstOrDefault() ?? Location.None;
-            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.NoPartialModifieryError, location, cl.ToDisplayString()));
-        }
-    }
+    //protected void EnsureIsPartial(INamedTypeSymbol cl)
+    //{
+    //    if (!IsPartial(cl))
+    //    {
+    //        var location = cl.Locations.FirstOrDefault() ?? Location.None;
+    //        Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.NoPartialModifieryError, location, cl.ToDisplayString()));
+    //    }
+    //}
 
     protected bool Contains(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, DeepFeatureTypes flag)
     {

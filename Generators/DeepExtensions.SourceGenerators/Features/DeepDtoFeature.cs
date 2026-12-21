@@ -17,9 +17,6 @@ internal class DeepDtoFeature : DeepFeatureBase
     {
         foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDtoAttribute))))
         {
-            // throw error message if class is not partial
-            EnsureIsPartial(cl);
-
             // already in the collection with this flag
             if (Contains(classCollection, cl, DeepFeatureTypes.Dto)) continue;
 

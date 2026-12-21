@@ -20,6 +20,17 @@ internal class DeepEqualFeature : DeepFeatureBase
         }
     }
 
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    {
+        if (!IsPartial(cl))
+        {
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepEqualNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
+        }
+        return true;
+    }
+
     public override string[] GetInterfaces(string className) => [$"IDeepEqual<{className}>"];
 
 

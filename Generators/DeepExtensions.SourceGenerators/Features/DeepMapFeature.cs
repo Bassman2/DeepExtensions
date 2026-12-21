@@ -21,15 +21,23 @@ internal class DeepMapFeature : DeepFeatureBase
     {
         foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapAttribute))))
         {
-            // throw error message if class is not partial
-            EnsureIsPartial(cl);
-
             // already in the collection with this flag
             if (Contains(classCollection, cl, DeepFeatureTypes.Map)) continue;
 
             // add to collection
             GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Map;
         }
+    }
+
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    {
+        if (!IsPartial(cl))
+        {
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepMapNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
+        }
+        return true;
     }
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
