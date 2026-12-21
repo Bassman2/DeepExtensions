@@ -1,6 +1,7 @@
 ## DeepMap 
 
 Mapping between Model and ViewModel trees
+
 * Custom converters
 
 ### Attributes
@@ -8,9 +9,13 @@ Mapping between Model and ViewModel trees
 In contrast to DeepCopy and DeepEqual, this approach uses explicit opt-in. This means that all properties intended for mapping must be decorated with [DeepMapProperty].
 
 ### Examples
+
 #### Simple Types
+
 Synchronizing properties with simple data types between the Model and the ViewModel. 
+
 ##### Model
+
 ```
 using DeepExtensions;
 
@@ -24,6 +29,7 @@ public class DemoModel
 ##### ViewModel
 
 for C# 13 / .NET 9 and CommunityToolkit.Mvvm 8.4+ only
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -38,9 +44,13 @@ public partial class DemoViewModel : ObservableObject
     public partial string Name { get; set; }
 }
 ```
+
 #### List of Simple Types
+
 Synchronizing properties with a list of simple data types between the Model and the ViewModel.
+
 ##### Model
+
 ```
 namespace Demo.Models;
 
@@ -49,7 +59,9 @@ public class DemoModel
     public List<string> Names { get; set; } = [ "Peter", "Paul", "Mary"];
 }
 ```
+
 ##### ViewModel
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -64,9 +76,13 @@ public partial class DemoViewModel : ObservableObject
     public ObservableCollection<string> Names { get; }
 }
 ```
+
 #### Different Names
+
 Synchronizing properties with different names between Model and ViewModel.
+
 ##### Model
+
 ```
 namespace Demo.Models;
 
@@ -75,7 +91,9 @@ public class DemoModel
     public string Name { get; set; } = "Peter";
 }
 ```
+
 ##### ViewModel
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -90,9 +108,13 @@ public partial class DemoViewModel : ObservableObject
     public partial string FirstName { get; set; }
 }
 ```
+
 #### Children
+
 Synchronizing properties with children between Model and ViewModel.
+
 ##### Model
+
 ```
 namespace Demo.Models;
 
@@ -106,7 +128,9 @@ public class LeafModel
     public string Name { get; set; } = "Peter";
 }
 ```
+
 ##### ViewModel
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -128,10 +152,15 @@ public partial class LeafViewModel : ObservableObject
     [DeepMapProperty]
     public partial string Name { get; set; }
 }
+
 ```
+
 #### List of Children
+
 Synchronizing properties with a list of children between Model and ViewModel.
+
 ##### Model
+
 ```
 namespace Demo.Models;
 
@@ -145,7 +174,9 @@ public class LeafModel
     public string Name { get; set; } = "Peter";
 }
 ```
+
 ##### ViewModel
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -168,10 +199,14 @@ public partial class LeafViewModel : ObservableObject
     public partial string Name { get; set; }
 }
 ```
+
 #### Converter Functions
+
 Synchronizing properties with converters between the Model and the ViewModel.
 The converters can also be applied to lists and "list to simpleType" mappings.
+
 ##### Model
+
 ```
 namespace Demo.Models;
 
@@ -180,7 +215,9 @@ public class DemoModel
     public int Num { get; set; } = 25;
 }
 ```
+
 ##### ViewModel
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -200,9 +237,12 @@ public partial class DemoViewModel : ObservableObject
 ```
 
 #### Converter Interface
+
 Synchronizing properties with converters between the Model and the ViewModel.
 The converters can also be applied to lists and "list to simpleType" mappings.
+
 ##### Model
+
 ```
 namespace Demo.Models;
 
@@ -211,7 +251,9 @@ public class DemoModel
     public int Num { get; set; } = 25;
 }
 ```
+
 ##### ViewModel
+
 ```
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
@@ -231,9 +273,13 @@ public partial class DemoViewModel : ObservableObject
         public object ConvertBack(object value) => (value is string input && int.TryParse(input, out int result)) ? result : null!;
     }
 }
+
 ``` 
+
 ## Examples of use
+
 ### Undo and Redo with DeepCopy
+
 ```
 public partial class PlanController
 {
