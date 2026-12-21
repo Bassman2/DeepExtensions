@@ -22,7 +22,7 @@ Built for **CommunityToolkit.Mvvm**, **WPF**, **WinUI**, and **Avalonia**, compl
 
 ### Seamless Feature Composition
 
-Unlike combining separate third-party tools—which often leads to friction, reflection bottlenecks, or source-generator conflicts—all **DeepExtensions** capabilities are built on a unified generation pipeline. 
+Unlike combining separate third-party tools, which often leads to friction, reflection bottlenecks, or source-generator conflicts, all **DeepExtensions** capabilities are built on a unified generation pipeline. 
 
 You can freely combine attributes on the same class without compatibility issues. For example, a single model can simultaneously be synced from a database (`[DeepDb]`), mapped to a ViewModel (`[DeepMap]`), cloned for undo/redo states (`[DeepCopy]`), and checked for changes (`[DeepEqual]`)—all sharing one clean, zero-reflection codebase.
 
