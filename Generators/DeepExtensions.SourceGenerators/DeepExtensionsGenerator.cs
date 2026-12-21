@@ -70,7 +70,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
             """);
 
-        featureDispatcher.CreateClassFileUsings(sb, featureTypes);
+        featureDispatcher.CreateUsings(sb, featureTypes);
         
         sb.AppendLine(
             $$"""
@@ -81,7 +81,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
             partial class {{className}}
             """);
 
-        featureDispatcher.CreateClassFileInterfaces(sb, className, featureTypes);
+        featureDispatcher.CreateInterfaces(sb, className, featureTypes);
 
         sb.AppendLine(
             """
@@ -89,15 +89,27 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
             """);
 
-        featureDispatcher.CreateClassFileBody(sb, cl, className, hasLocalBaseClass, featureTypes);
+        featureDispatcher.CreateBody(sb, cl, className, hasLocalBaseClass, featureTypes);
         
         sb.AppendLine("}");
         sb.AppendLine();
 
-        featureDispatcher.CreateClassFileExtensions(sb, className, featureTypes);
+
+        // Create extension methods for the class if any features are enabled
+        string extensions = featureDispatcher.CreateExtensions(className, featureTypes);
+        if (!string.IsNullOrWhiteSpace(extensions))
+        {
+            sb.AppendLine(
+               $$"""
+
+               public static class {{className}}Extensions
+               {
+                   {{extensions}}
+               }
+               """);
+        }
 
         string hintName = cl.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", "").Replace("<", "_").Replace(">", "_");
-        //AddSource($"{hintName}.g.cs", sb.ToString());
         context.AddSource($"{hintName}.g.cs", sb.ToString());
     }
 }

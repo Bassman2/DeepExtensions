@@ -33,7 +33,7 @@ internal class DeepDbFeature : DeepFeatureBase
     public override string[] GetUsings() => [ "System.Data", "System.Data.Common" ];
     
 
-    public override void CreateClassFileBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
+    public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
         sb.AppendLine("    #region Deep Db");
         sb.AppendLine();
@@ -161,13 +161,11 @@ internal class DeepDbFeature : DeepFeatureBase
             """);
     }
 
-    public override void CreateClassFileExtensions(StringBuilder sb, string className)
+    public override void CreateExtensions(StringBuilder sb, string className)
     {
+        using var _ = new Region(sb, FeatureName);
         sb.AppendLine(
             $$"""
-
-            public static class {{className}}DbExtensions
-            {
                 public static {{className}} To{{className}}(this IDataRecord record)
                 {
                      return {{className}}.FromDataRecord(record);
@@ -180,7 +178,6 @@ internal class DeepDbFeature : DeepFeatureBase
                 //        yield return {{className}}.FromDataRecord(reader);
                 //    }
                 //}     
-            }
             """);
     }
 }
