@@ -50,12 +50,12 @@ public partial class Customer
 Explore detailed attribute references, examples, and troubleshooting on the documentation site:
 
 - **[Getting Started & Installation](https://bassman2.github.io/DeepExtensions/)**
-- **[DeepCopy Guide](https://bassman2.github.io/DeepExtensions/DeepCopy.md)**
-- **[DeepEqual Guide](https://bassman2.github.io/DeepExtensions/DeepEqual.md)**
-- **[DeepMap Guide](https://bassman2.github.io/DeepExtensions/DeepMap.md)**
-- **[DeepDb Guide](https://bassman2.github.io/DeepExtensions/DeepDb.md)**
-- **[DeepLdap Guide](https://bassman2.github.io/DeepExtensions/DeepLdap.md)**
-- **[Troubleshooting & Diagnostics](https://github.io)**
+- **[DeepCopy Guide](https://bassman2.github.io/DeepExtensions/DeepCopy.html)**
+- **[DeepEqual Guide](https://bassman2.github.io/DeepExtensions/DeepEqual.html)**
+- **[DeepMap Guide](https://bassman2.github.io/DeepExtensions/DeepMap.html)**
+- **[DeepDb Guide](https://bassman2.github.io/DeepExtensions/DeepDb.html)**
+- **[DeepLdap Guide](https://bassman2.github.io/DeepExtensions/DeepLdap.html)**
+- **[Troubleshooting & Diagnostics](https://bassman2.github.io/DeepExtensions/)**
 
 ## License
 
