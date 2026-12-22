@@ -282,6 +282,10 @@ internal abstract class DeepFeatureBase
             .Any(typeSyntax => typeSyntax.Modifiers.Any(SyntaxKind.PartialKeyword));
     }
 
+    //protected bool IsPartial(INamedTypeSymbol cl) 
+    //    => cl.DeclaringSyntaxReferences.Any(r => r.GetSyntax() is TypeDeclarationSyntax { Modifiers: var m } && m.Any(SyntaxKind.PartialKeyword));
+
+
     private static bool IsScannableClass(INamedTypeSymbol cl)
     {
         return cl.DeclaringSyntaxReferences.Length > 0;
