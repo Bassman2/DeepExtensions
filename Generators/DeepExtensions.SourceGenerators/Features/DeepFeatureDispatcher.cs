@@ -57,7 +57,7 @@ internal sealed class DeepFeatureDispatcher
         if (list.Any())
         {
             string str = string.Join(", ", list);
-            sb.AppendLine($": {str}");
+            sb.AppendLine($" : {str}");
         }
         else
         { 

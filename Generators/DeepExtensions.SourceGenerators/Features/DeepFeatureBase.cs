@@ -56,6 +56,11 @@ internal abstract class DeepFeatureBase
             Select(p => new PropData(p, p.Name, ClassifyPropertyType(p)));
     }
 
+    protected bool HasAttribute(IPropertySymbol prop, INamedTypeSymbol attribute)
+    {
+        return prop.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, attribute));
+    }   
+
     private TypeClass ClassifyPropertyType(IPropertySymbol prop, bool isMap = false)
     {
         // gives the complete list to the next view model and not each separately
@@ -298,20 +303,20 @@ internal abstract class DeepFeatureBase
     //    }
     //}
 
-    protected bool Contains(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, DeepFeatureTypes flag)
-    {
-        return classCollection.TryGetValue(cl, out var data) && data.FeatureTypes.HasFlag(flag);
-    }
+    //protected bool Contains(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, DeepFeatureTypes flag)
+    //{
+    //    return classCollection.TryGetValue(cl, out var data) && data.FeatureTypes.HasFlag(flag);
+    //}
 
-    protected GenData GetOrCreate(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl)
-    {
-        if (!classCollection.TryGetValue(cl, out var data))
-        {
-            data = new();
-            classCollection.Add(cl, data);
-        }
-        return data;
-    }
+    //protected GenData GetOrCreate(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl)
+    //{
+    //    if (!classCollection.TryGetValue(cl, out var data))
+    //    {
+    //        data = new();
+    //        classCollection.Add(cl, data);
+    //    }
+    //    return data;
+    //}
 
     //private void CreateTraceFile(Dictionary<INamedTypeSymbol, GenData> classCollection)
     //{
