@@ -103,4 +103,12 @@ public static class DiagnosticDescriptors
             "Usage",
              DiagnosticSeverity.Error,
              true);
+
+    public static readonly DiagnosticDescriptor DeepValidateNoINotifyDataErrorInfoError = new(
+            "DEEPGEN1101",
+            "DeepValidate target class must implement INotifyDataErrorInfo or inherit from ObservableValidator",
+            "Class '{0}' must implement 'INotifyDataErrorInfo' or inherit from 'ObservableValidator' to support DeepValidate code generation",
+            "Usage",
+             DiagnosticSeverity.Error,
+             true);
 }

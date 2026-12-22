@@ -14,9 +14,9 @@ DEEPGEN0800 | Usage    | Error    | DeepMap target class must be partial
 DEEPGEN0900 | Usage    | Error    | DeepPatch target class must be partial
 DEEPGEN1000 | Usage    | Error    | DeepReset target class must be partial
 DEEPGEN1100 | Usage    | Error    | DeepValidate target class must be partial
+DEEPGEN1101 | Usage    | Error    | DeepValidate target class must implement INotifyDataErrorInfo or inherit from ObservableValidator
 
 ### Removed Rules
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|--------------------
-DEEPGEN1000 | Usage | Error | Replaced by DEEPGEN0001

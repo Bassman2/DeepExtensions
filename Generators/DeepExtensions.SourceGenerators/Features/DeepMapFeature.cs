@@ -365,7 +365,7 @@ internal class DeepMapFeature : DeepFeatureBase
         //string modelPropertyType = modelSymbol?.GetMembers(modelPropertyName).OfType<IPropertySymbol>().FirstOrDefault()?.Type.ToDisplayString()!;
         string modelPropertyType = GetPropertyTypeRecursive(modelSymbol!, modelPropertyName);
 
-        string test = modelSymbol?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) ?? "null";
+        //string test = modelSymbol?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) ?? "null";
         //debugString += $"\r\n    //{modelPropertyName} = {modelPropertyType} -------- {test}";
 
         string? converterName = GetNamedArgument(propAttr, "Converter")?.Value.Value as string ?? null;

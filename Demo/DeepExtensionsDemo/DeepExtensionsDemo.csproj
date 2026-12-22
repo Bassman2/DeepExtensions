@@ -17,4 +17,8 @@
 	<PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DeepMap\" />
+  </ItemGroup>
+
 </Project>
