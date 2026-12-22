@@ -2,22 +2,24 @@
 
 internal class DeepEqualFeature : DeepFeatureBase
 {
-    public INamedTypeSymbol DeepEqualAttribute = null!;
-    public INamedTypeSymbol DeepEqualIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepEqualAttribute;
+    private readonly INamedTypeSymbol deepEqualIgnoreAttribute;
 
     public DeepEqualFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepEqualAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualAttribute")!;
-        DeepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualIgnoreAttribute")!;
+        deepEqualAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualAttribute")!;
+        deepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualIgnoreAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
-        {
-            // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, DeepFeatureTypes.Equal);
-        }
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepEqualAttribute, deepEqualIgnoreAttribute);
+
+        //foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
+        //{
+        //    // recursive over all base and property classes
+        //    RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, DeepFeatureTypes.Equal);
+        //}
     }
 
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
@@ -64,7 +66,7 @@ internal class DeepEqualFeature : DeepFeatureBase
             sb.AppendLine($"            base.IsDeepEqualCore(other, visited) &&");
         }
 
-        foreach (var p in LoopOverProperties(cl, DeepEqualIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepEqualIgnoreAttribute))
         {
             sb.Append("            ");
             sb.AppendLine(p.PropType switch

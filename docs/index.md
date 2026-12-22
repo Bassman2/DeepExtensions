@@ -3,9 +3,22 @@
 Deep Extensions is a zero-reflection, AOT-compatible, and trimmable .NET library powered by Roslyn Source Generation.
 It eliminates boilerplate code with this core features:
 
+### Core Class Features
+
 * [DeepCopy](DeepCopy.md): Recursive object cloning with automatic circular reference handling.
-* [DeepEqual](DeepEqual.md): Recursive value-based equality comparisons.
+* [DeepDiff](DeepDiff.md): Recursive value-based difference comparisons with automatic circular reference handling.
+* [DeepDto](DeepDto.md): Recursive value-based dto handling with automatic circular reference handling.
+* [DeepEqual](DeepEqual.md): Recursive value-based equality comparisons with automatic circular reference handling.
+* [DeepLog](DeepLog.md): Recursive value-based logging with automatic circular reference handling.
+* [DeepPatch](DeepPatch.md): Recursive value-based patching with automatic circular reference handling.
+* [DeepReset](DeepReset.md): Recursive value-based resetting with automatic circular reference handling.
+
+### Mode-View-ViewModel Synchronization Features
 * [DeepMap](DeepMap.md): Explicit Model-to-ViewModel synchronization supporting collections, custom property names, and value converters..
+* [DeepValidate](DeepValidate.md): Explicit Model-to-ViewModel validation supporting collections, custom property names, and value converters.
+
+### Special Features
+
 * [DeepDb](DeepDb.md): Explicit database synchronization.
 * [DeepLdap](DeepLdap.md): Explicit LDAP synchronization.
 

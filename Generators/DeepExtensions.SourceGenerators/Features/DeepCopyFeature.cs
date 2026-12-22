@@ -2,23 +2,20 @@
 
 internal class DeepCopyFeature : DeepFeatureBase
 {
-    public INamedTypeSymbol DeepCopyAttribute = null!;
-    public INamedTypeSymbol DeepCopyIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepCopyAttribute;
+    private readonly INamedTypeSymbol deepCopyIgnoreAttribute;
 
     public DeepCopyFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepCopyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyAttribute")!;
-        DeepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
+        deepCopyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyAttribute")!;
+        deepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepCopyAttribute))))
-        {
-            // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, DeepFeatureTypes.Copy);
-        }
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepCopyAttribute, deepCopyIgnoreAttribute);
     }
+
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
     {
         if (!IsPartial(cl))
@@ -67,7 +64,7 @@ internal class DeepCopyFeature : DeepFeatureBase
             sb.AppendLine("        base.DeepCopyTo(target, visited);");
         }
 
-        foreach (var p in LoopOverProperties(cl, DeepCopyIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepCopyIgnoreAttribute))
         {
             sb.Append("        ");
             sb.AppendLine(p.PropType switch

@@ -6,7 +6,7 @@ internal enum Propagate { PropagateClassOnly = 0, PropagateToBase = 1, Propagate
 internal static class ClassCollector
 {
 
-    public static void CollectClasses(
+    public static void Collect(
         List<INamedTypeSymbol> allClasses,
         Dictionary<INamedTypeSymbol, GenData> classCollection,
         Propagate propagate,
