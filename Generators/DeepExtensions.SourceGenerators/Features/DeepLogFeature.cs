@@ -111,34 +111,7 @@ internal class DeepLogFeature : DeepFeatureBase
                     break;
                 }
             }
-
-            //sb.Append($"        sb.Append($\"{{pad}}  {p.PropName} = \");");
-
-
-            // 1. Nullable<T> entpacken (z. B. int?, DateTime?, MyEnum?)
-            //if (p.Prop.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
-            //{
-            //    sb.AppendLine($"sb.AppendLine({p.PropName}.ToString());
-            //    type = nullable.TypeArguments[0];
-            //}
-            //else 
-            //if (p.Prop.Type.SpecialType == SpecialType.System_String || p.Prop.Type.IsValueType)
-            //{
-            //    sb.AppendLine($"        sb.Append($\"{{pad}}  {p.PropName} = {{{p.PropName}.ToString()}});");
-            //}
-            //else if (p.Prop.Type.i.IsReferenceType)
-            //{ 
-            //}
-            //else if (p.Prop.Type.IsReferenceType)
-            //{
-            //    sb.AppendLine($"        {p.PropName}?.AppendDeepLog(sb, indent + 1, visited);");
-            //}
-            //else
-            //{ 
-            //    sb.AppendLine($"        sb.Append($\"{{pad}}  {p.PropName} = TODO;\"");
-            //}
         }
-        //sb.AppendLine($"        sb.Append($\"{{pad}}}}}}\"");
         sb.AppendLine("    }");
     }
 }
