@@ -14,12 +14,6 @@ internal class DeepEqualFeature : DeepFeatureBase
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
         ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepEqualAttribute, deepEqualIgnoreAttribute);
-
-        //foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
-        //{
-        //    // recursive over all base and property classes
-        //    RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, DeepFeatureTypes.Equal);
-        //}
     }
 
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)

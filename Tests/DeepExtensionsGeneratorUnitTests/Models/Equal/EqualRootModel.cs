@@ -2,7 +2,7 @@
 
 namespace DeepExtensionsGeneratorUnitTests.Models;
 
-[DeepEqual, DeepCopy]
+[DeepEqual, DeepCopyAttribute]
 public partial class EqualRootModel : EqualBaseModel
 {
     public string Name { get; set; } = "";

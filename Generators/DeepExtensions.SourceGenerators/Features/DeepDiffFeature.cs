@@ -2,17 +2,17 @@
 
 internal class DeepDiffFeature : DeepFeatureBase
 {
-    //private readonly INamedTypeSymbol DeepDbAttribute = null!;
-    //private readonly INamedTypeSymbol DeepDbPropertyAttribute = null!;
-    //private readonly INamedTypeSymbol DeepDbIgnoreAttribute = null!;
-    //private readonly INamedTypeSymbol DeepDbPrimaryKeyAttribute = null!;
+    //private readonly INamedTypeSymbol deepDbAttribute = null!;
+    //private readonly INamedTypeSymbol deepDbPropertyAttribute = null!;
+    //private readonly INamedTypeSymbol deepDbIgnoreAttribute = null!;
+    //private readonly INamedTypeSymbol deepDbPrimaryKeyAttribute = null!;
 
     public DeepDiffFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        //DeepDbAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbAttribute")!;
-        //DeepDbPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPropertyAttribute")!;
-        //DeepDbIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbIgnoreAttribute")!;
-        //DeepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPrimaryKeyAttribute")!;
+        //deepDbAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDbAttribute")!;
+        //deepDbPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDbPropertyAttribute")!;
+        //deepDbIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDbIgnoreAttribute")!;
+        //deepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDbPrimaryKeyAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)

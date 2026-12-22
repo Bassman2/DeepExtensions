@@ -29,9 +29,7 @@ internal abstract class DeepFeatureBase
 
     public abstract void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection);
 
-//#pragma warning disable IDE0060 // Remove unused parameter
     public virtual bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data) => true;
-//#pragma warning restore IDE0060 // Remove unused parameter
 
     public virtual string[] GetUsings() => [];
 
@@ -183,96 +181,96 @@ internal abstract class DeepFeatureBase
 
     #region CollectClasses
 
-    public void RecursiveScan(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
-    {
-        // throw error message if class is not partial
-        //EnsureIsPartial(cl);
+    //public void RecursiveScan(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
+    //{
+    //    // throw error message if class is not partial
+    //    //EnsureIsPartial(cl);
 
-        // already in the collection with this flag
-        if (Contains(classCollection, cl, flag)) return;
+    //    // already in the collection with this flag
+    //    if (Contains(classCollection, cl, flag)) return;
 
-        // add to collection
-        GetOrCreate(classCollection, cl).FeatureTypes |= flag;
+    //    // add to collection
+    //    GetOrCreate(classCollection, cl).FeatureTypes |= flag;
 
 
-        // loop over all base classes inside this assembly (DeclaringSyntaxReferences.Length > 0)
-        //for (var current = cl.BaseType; current != null && /*current.DeclaringSyntaxReferences.Length > 0*/ /*&& current.SpecialType != SpecialType.System_Object*/; current = current.BaseType)
+    //    // loop over all base classes inside this assembly (DeclaringSyntaxReferences.Length > 0)
+    //    //for (var current = cl.BaseType; current != null && /*current.DeclaringSyntaxReferences.Length > 0*/ /*&& current.SpecialType != SpecialType.System_Object*/; current = current.BaseType)
 
-        for (var current = cl.BaseType; current != null && IsScannableClass(current); current = current.BaseType)
-        {
-            RecursiveScan(classCollection, current, ignoreAttr, flag);
-        }
+    //    for (var current = cl.BaseType; current != null && IsScannableClass(current); current = current.BaseType)
+    //    {
+    //        RecursiveScan(classCollection, current, ignoreAttr, flag);
+    //    }
 
-        // TODO: best prectise to make the recursive
+    //    // TODO: best prectise to make the recursive
 
-        // loop over all properties without the ignoreAttr attribute
-        var filteredProperties = cl.GetMembers().OfType<IPropertySymbol>()
-            .Where(p => !p.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, ignoreAttr)));
+    //    // loop over all properties without the ignoreAttr attribute
+    //    var filteredProperties = cl.GetMembers().OfType<IPropertySymbol>()
+    //        .Where(p => !p.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, ignoreAttr)));
 
-        foreach (var prop in filteredProperties)
-        {
-            ScanType(classCollection, prop.Type, ignoreAttr, flag);
-        }
+    //    foreach (var prop in filteredProperties)
+    //    {
+    //        ScanType(classCollection, prop.Type, ignoreAttr, flag);
+    //    }
 
-        //foreach (var prop in filteredProperties)
-        //{
-        //    // check if it is an array type
-        //    if (prop.Type is IArrayTypeSymbol arrayType && arrayType.ElementType is INamedTypeSymbol arrayElementType
-        //        && arrayElementType.TypeKind == TypeKind.Class
-        //        && arrayElementType.SpecialType != SpecialType.System_String
-        //        && !arrayElementType.IsGenericType)
-        //    {
-        //        RecursiveScan(classCollection, arrayElementType, ignoreAttr, flag);
-        //    }
-        //    // check if it is a generic list type
-        //    else if (prop.Type is INamedTypeSymbol genericType && genericType.IsGenericType)
-        //    {
-        //        var argsType = genericType.TypeArguments.OfType<INamedTypeSymbol>().Where(g =>
-        //            g.TypeKind == TypeKind.Class &&
-        //            g.SpecialType != SpecialType.System_String &&
-        //            !g.IsGenericType);
-        //        foreach (var argType in argsType)
-        //        {
-        //            RecursiveScan(classCollection, argType, ignoreAttr, flag);
-        //        }
-        //    }
-        //    // check if it is a class type and not a string or generic type
-        //    else if (prop.Type is INamedTypeSymbol classType
-        //        && classType.TypeKind == TypeKind.Class
-        //        && classType.SpecialType != SpecialType.System_String
-        //        && !classType.IsGenericType)
-        //    {
-        //        RecursiveScan(classCollection, classType, ignoreAttr, flag);
-        //    }
-        //}
-    }
+    //    //foreach (var prop in filteredProperties)
+    //    //{
+    //    //    // check if it is an array type
+    //    //    if (prop.Type is IArrayTypeSymbol arrayType && arrayType.ElementType is INamedTypeSymbol arrayElementType
+    //    //        && arrayElementType.TypeKind == TypeKind.Class
+    //    //        && arrayElementType.SpecialType != SpecialType.System_String
+    //    //        && !arrayElementType.IsGenericType)
+    //    //    {
+    //    //        RecursiveScan(classCollection, arrayElementType, ignoreAttr, flag);
+    //    //    }
+    //    //    // check if it is a generic list type
+    //    //    else if (prop.Type is INamedTypeSymbol genericType && genericType.IsGenericType)
+    //    //    {
+    //    //        var argsType = genericType.TypeArguments.OfType<INamedTypeSymbol>().Where(g =>
+    //    //            g.TypeKind == TypeKind.Class &&
+    //    //            g.SpecialType != SpecialType.System_String &&
+    //    //            !g.IsGenericType);
+    //    //        foreach (var argType in argsType)
+    //    //        {
+    //    //            RecursiveScan(classCollection, argType, ignoreAttr, flag);
+    //    //        }
+    //    //    }
+    //    //    // check if it is a class type and not a string or generic type
+    //    //    else if (prop.Type is INamedTypeSymbol classType
+    //    //        && classType.TypeKind == TypeKind.Class
+    //    //        && classType.SpecialType != SpecialType.System_String
+    //    //        && !classType.IsGenericType)
+    //    //    {
+    //    //        RecursiveScan(classCollection, classType, ignoreAttr, flag);
+    //    //    }
+    //    //}
+    //}
 
-    private void ScanType(Dictionary<INamedTypeSymbol, GenData> classCollection, ITypeSymbol type, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
-    {
-        if (type is IArrayTypeSymbol arrayType)
-        {
-            // Unwrap array element type
-            ScanType(classCollection, arrayType.ElementType, ignoreAttr, flag);
-        }
-        else if (type is INamedTypeSymbol namedType)
-        {
-            if (namedType.IsGenericType)
-            {
-                // Recursively inspect generic type arguments (e.g., List<T>, Dictionary<K, V>)
-                foreach (var typeArg in namedType.TypeArguments)
-                {
-                    ScanType(classCollection, typeArg, ignoreAttr, flag);
-                }
-            }
-            else if (namedType.TypeKind == TypeKind.Class
-                  && namedType.SpecialType != SpecialType.System_String
-                  && IsScannableClass(namedType))
-            {
-                // Scan custom reference types defined in the current compilation
-                RecursiveScan(classCollection, namedType, ignoreAttr, flag);
-            }
-        }
-    }
+    //private void ScanType(Dictionary<INamedTypeSymbol, GenData> classCollection, ITypeSymbol type, INamedTypeSymbol ignoreAttr, DeepFeatureTypes flag)
+    //{
+    //    if (type is IArrayTypeSymbol arrayType)
+    //    {
+    //        // Unwrap array element type
+    //        ScanType(classCollection, arrayType.ElementType, ignoreAttr, flag);
+    //    }
+    //    else if (type is INamedTypeSymbol namedType)
+    //    {
+    //        if (namedType.IsGenericType)
+    //        {
+    //            // Recursively inspect generic type arguments (e.g., List<T>, Dictionary<K, V>)
+    //            foreach (var typeArg in namedType.TypeArguments)
+    //            {
+    //                ScanType(classCollection, typeArg, ignoreAttr, flag);
+    //            }
+    //        }
+    //        else if (namedType.TypeKind == TypeKind.Class
+    //              && namedType.SpecialType != SpecialType.System_String
+    //              && IsScannableClass(namedType))
+    //        {
+    //            // Scan custom reference types defined in the current compilation
+    //            RecursiveScan(classCollection, namedType, ignoreAttr, flag);
+    //        }
+    //    }
+    //}
 
     protected bool IsPartial(INamedTypeSymbol cl)
     {

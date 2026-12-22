@@ -2,7 +2,7 @@
 
 namespace DeepExtensionsGeneratorUnitTests.Models;
 
-[DeepCopy]
+[DeepCopyAttribute]
 public partial class CopyRootModel : CopyBaseModel
 {
     public string Name { get; set; } = "";

@@ -2,27 +2,30 @@
 
 internal class DeepDtoFeature : DeepFeatureBase
 {
-    private readonly INamedTypeSymbol DeepDtoAttribute = null!;
-    private readonly INamedTypeSymbol DeepDtoPropertyAttribute = null!;
-    private readonly INamedTypeSymbol DeepDtoIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepDtoAttribute;
+    private readonly INamedTypeSymbol deepDtoPropertyAttribute;
+    private readonly INamedTypeSymbol deepDtoIgnoreAttribute;
         
     public DeepDtoFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepDtoAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoAttribute")!;
-        DeepDtoPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoPropertyAttribute")!;
-        DeepDtoIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoIgnoreAttribute")!;
+        deepDtoAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoAttribute")!;
+        deepDtoPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoPropertyAttribute")!;
+        deepDtoIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoIgnoreAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDtoAttribute))))
-        {
-            // already in the collection with this flag
-            if (Contains(classCollection, cl, DeepFeatureTypes.Dto)) continue;
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateClassOnly, FeatureType, deepDtoAttribute, deepDtoIgnoreAttribute);
 
-            // add to collection
-            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Dto;
-        }
+
+        //foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepDtoAttribute))))
+        //{
+        //    // already in the collection with this flag
+        //    if (Contains(classCollection, cl, DeepFeatureTypes.Dto)) continue;
+
+        //    // add to collection
+        //    GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Dto;
+        //}
     }
 
     public override void CreateAdditionalFiles()

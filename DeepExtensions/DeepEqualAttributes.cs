@@ -8,4 +8,11 @@ namespace DeepExtensions
         public DeepEqualAttribute()
         { }
     }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    public class DeepEqualIgnoreAttribute : Attribute
+    {
+        public DeepEqualIgnoreAttribute()
+        { }
+    }
 }

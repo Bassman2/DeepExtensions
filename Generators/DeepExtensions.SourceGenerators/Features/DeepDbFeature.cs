@@ -2,29 +2,22 @@
 
 internal class DeepDbFeature : DeepFeatureBase
 {
-    private readonly INamedTypeSymbol DeepDbAttribute = null!;
-    private readonly INamedTypeSymbol DeepDbPropertyAttribute = null!;
-    private readonly INamedTypeSymbol DeepDbIgnoreAttribute = null!;
-    private readonly INamedTypeSymbol DeepDbPrimaryKeyAttribute = null!;
+    private readonly INamedTypeSymbol deepDbAttribute;
+    private readonly INamedTypeSymbol deepDbPropertyAttribute;
+    private readonly INamedTypeSymbol deepDbIgnoreAttribute;
+    private readonly INamedTypeSymbol deepDbPrimaryKeyAttribute;
 
     public DeepDbFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepDbAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbAttribute")!;
-        DeepDbPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPropertyAttribute")!;
-        DeepDbIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbIgnoreAttribute")!;
-        DeepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPrimaryKeyAttribute")!;
+        deepDbAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbAttribute")!;
+        deepDbPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPropertyAttribute")!;
+        deepDbIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbIgnoreAttribute")!;
+        deepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDbPrimaryKeyAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepDbAttribute))))
-        {
-            // already in the collection with this flag
-            if (Contains(classCollection, cl, DeepFeatureTypes.Db)) continue;
-
-            // add to collection
-            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Db;
-        }
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateClassOnly, FeatureType, deepDbAttribute, deepDbIgnoreAttribute);
     }
 
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
@@ -46,16 +39,16 @@ internal class DeepDbFeature : DeepFeatureBase
         sb.AppendLine("    #region Deep Db");
         sb.AppendLine();
 
-        string tableName = GetAttributeStringValue(cl, DeepDbAttribute) ?? className;
+        string tableName = GetAttributeStringValue(cl, deepDbAttribute) ?? className;
 
         List<string> insertColumnList = [];
         List<string> selectColumnList = [];
         List<string> primKeyColumnList = [];
-        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepDbIgnoreAttribute))
         {
             insertColumnList.Add(p.PropName);
 
-            if (GetAttributeBoolValue(p.Prop, DeepDbPrimaryKeyAttribute) ?? false)
+            if (GetAttributeBoolValue(p.Prop, deepDbPrimaryKeyAttribute) ?? false)
             {
                 primKeyColumnList.Add(p.PropName);
             }
@@ -89,15 +82,15 @@ internal class DeepDbFeature : DeepFeatureBase
                     if (command is null) throw new ArgumentNullException(nameof(command));
             """);
 
-        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepDbIgnoreAttribute))
         {
-            if (GetAttributeBoolValue(p.Prop, DeepDbPrimaryKeyAttribute) ?? false)
+            if (GetAttributeBoolValue(p.Prop, deepDbPrimaryKeyAttribute) ?? false)
             {
                 continue; // Skip auto-generated primary key properties
             }
 
             string propertyName = p.PropName;
-            string columnName = GetAttributeStringValue(p.Prop, DeepDbPropertyAttribute) ?? propertyName;
+            string columnName = GetAttributeStringValue(p.Prop, deepDbPropertyAttribute) ?? propertyName;
             sb.AppendLine($"        command.AddParameter(parameterPrefix + \"{columnName}\", {propertyName});");
         }
 
@@ -119,10 +112,10 @@ internal class DeepDbFeature : DeepFeatureBase
                         {
             """);
 
-        foreach (var p in LoopOverProperties(cl, DeepDbIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepDbIgnoreAttribute))
         {
             string propertyName = p.PropName;
-            string columnName = GetAttributeStringValue(p.Prop, DeepDbPropertyAttribute) ?? propertyName;
+            string columnName = GetAttributeStringValue(p.Prop, deepDbPropertyAttribute) ?? propertyName;
             string fullTypeName = p.Prop.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
 

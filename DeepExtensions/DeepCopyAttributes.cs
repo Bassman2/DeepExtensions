@@ -9,4 +9,11 @@ namespace DeepExtensions
         public DeepCopyAttribute()
         { }
     }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    public class DeepCopyIgnoreAttribute : Attribute
+    {
+        public DeepCopyIgnoreAttribute()
+        { }
+    }
 }

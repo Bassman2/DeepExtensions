@@ -4,7 +4,7 @@ using DeepExtensionsGeneratorUnitTests.Models;
 
 namespace DeepExtensionsGeneratorUnitTests.ViewModels;
 
-[DeepMap(typeof(MapSelfLeafModel))]
+[DeepMapAttribute(typeof(MapSelfLeafModel))]
 public partial class MapSelfLeafViewModel : ObservableObject
 {
     [ObservableProperty]

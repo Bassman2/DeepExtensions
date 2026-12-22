@@ -4,29 +4,32 @@ namespace DeepExtensions.SourceGenerators.Features;
 
 internal class DeepMapFeature : DeepFeatureBase
 {
-    private readonly INamedTypeSymbol DeepMapAttribute = null!;
-    private readonly INamedTypeSymbol DeepMapIgnoreAttribute = null!;
-    private readonly INamedTypeSymbol DeepMapPropertyAttribute = null!;
-    private readonly INamedTypeSymbol DeepMapListPropertyAttribute = null!;
+    private readonly INamedTypeSymbol deepMapAttribute;
+    private readonly INamedTypeSymbol deepMapIgnoreAttribute;
+    private readonly INamedTypeSymbol deepMapPropertyAttribute;
+    private readonly INamedTypeSymbol deepMapListPropertyAttribute;
 
     public DeepMapFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepMapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapAttribute")!;
-        DeepMapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapPropertyAttribute")!;
-        DeepMapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapIgnoreAttribute")!;
-        DeepMapListPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapListPropertyAttribute")!;
+        deepMapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapAttribute")!;
+        deepMapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapPropertyAttribute")!;
+        deepMapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapIgnoreAttribute")!;
+        deepMapListPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapListPropertyAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapAttribute))))
-        {
-            // already in the collection with this flag
-            if (Contains(classCollection, cl, DeepFeatureTypes.Map)) continue;
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateClassOnly, FeatureType, deepMapAttribute, deepMapIgnoreAttribute);
 
-            // add to collection
-            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Map;
-        }
+
+        //foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapAttribute))))
+        //{
+        //    // already in the collection with this flag
+        //    if (Contains(classCollection, cl, DeepFeatureTypes.Map)) continue;
+
+        //    // add to collection
+        //    GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Map;
+        //}
     }
 
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
@@ -42,11 +45,11 @@ internal class DeepMapFeature : DeepFeatureBase
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
-        var attr = GetAttribute(cl, DeepMapAttribute!);
+        var attr = GetAttribute(cl, deepMapAttribute!);
         string modelType = attr != null ? attr.ConstructorArguments.FirstOrDefault().Value?.ToString() ?? "" : string.Empty;
         INamedTypeSymbol? modelSymbol = Compilation.GetTypeByMetadataName(modelType);
 
-        List<PropData> propertyList = [.. LoopOverProperties(cl, DeepMapIgnoreAttribute)];
+        List<PropData> propertyList = [.. LoopOverProperties(cl, deepMapIgnoreAttribute)];
         // add constructor
 
         sb.Append(
@@ -62,7 +65,7 @@ internal class DeepMapFeature : DeepFeatureBase
 
         foreach (var p in propertyList)
         {
-            var propAttr = GetAttribute(p.Prop, DeepMapListPropertyAttribute);
+            var propAttr = GetAttribute(p.Prop, deepMapListPropertyAttribute);
             if (propAttr != null)
             {
                 PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
@@ -71,7 +74,7 @@ internal class DeepMapFeature : DeepFeatureBase
             }
             else
             {
-                propAttr = GetAttribute(p.Prop, DeepMapPropertyAttribute);
+                propAttr = GetAttribute(p.Prop, deepMapPropertyAttribute);
                 if (propAttr != null)
                 {
                     PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
@@ -91,7 +94,7 @@ internal class DeepMapFeature : DeepFeatureBase
 
         foreach (var p in propertyList)
         {
-            var propAttr = GetAttribute(p.Prop, DeepMapListPropertyAttribute);
+            var propAttr = GetAttribute(p.Prop, deepMapListPropertyAttribute);
             if (propAttr != null)
             {
                 PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);
@@ -100,7 +103,7 @@ internal class DeepMapFeature : DeepFeatureBase
             }
             else
             {
-                propAttr = GetAttribute(p.Prop, DeepMapPropertyAttribute);
+                propAttr = GetAttribute(p.Prop, deepMapPropertyAttribute);
                 if (propAttr != null)
                 {
                     PropertyData propertyData = FindData(p.Prop, propAttr, modelSymbol);

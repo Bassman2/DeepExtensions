@@ -1,32 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DeepExtensions.SourceGenerators.Features;
+﻿namespace DeepExtensions.SourceGenerators.Features;
 
 internal class DeepLdapFeature : DeepFeatureBase
 {
-    private readonly INamedTypeSymbol DeepLdapAttribute = null!;
-    private readonly INamedTypeSymbol DeepLdapPropertyAttribute = null!;
-    private readonly INamedTypeSymbol DeepLdapIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepLdapAttribute = null!;
+    private readonly INamedTypeSymbol deepLdapPropertyAttribute = null!;
+    private readonly INamedTypeSymbol deepLdapIgnoreAttribute = null!;
 
     public DeepLdapFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepLdapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapAttribute")!;
-        DeepLdapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapPropertyAttribute")!;
-        DeepLdapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapIgnoreAttribute")!;
+        deepLdapAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapAttribute")!;
+        deepLdapPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapPropertyAttribute")!;
+        deepLdapIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepLdapIgnoreAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepLdapAttribute))))
-        {
-            // already in the collection with this flag
-            if (Contains(classCollection, cl, DeepFeatureTypes.Ldap)) continue;
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateClassOnly, FeatureType, deepLdapAttribute, deepLdapIgnoreAttribute);
 
-            // add to collection
-            GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Ldap;
-        }
+        //foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepLdapAttribute))))
+        //{
+        //    // already in the collection with this flag
+        //    if (Contains(classCollection, cl, DeepFeatureTypes.Ldap)) continue;
+
+        //    // add to collection
+        //    GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Ldap;
+        //}
     }
 
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
@@ -50,12 +48,12 @@ internal class DeepLdapFeature : DeepFeatureBase
     private List<LdapProperty> ScanPropertiesLdap(INamedTypeSymbol cl)
     {
         List<LdapProperty> ldapProperties = [];
-        foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepLdapIgnoreAttribute))
         {
             ldapProperties.Add(
                 new LdapProperty(
                     p.PropName,
-                    GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? p.PropName,
+                    GetAttributeStringValue(p.Prop, deepLdapPropertyAttribute) ?? p.PropName,
                     p.Prop));
         }
         return ldapProperties;
@@ -102,10 +100,10 @@ internal class DeepLdapFeature : DeepFeatureBase
                         {
             """);
 
-        foreach (var p in LoopOverProperties(cl, DeepLdapIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepLdapIgnoreAttribute))
         {
             string propertyName = p.PropName;
-            string adName = GetAttributeStringValue(p.Prop, DeepLdapPropertyAttribute) ?? propertyName;
+            string adName = GetAttributeStringValue(p.Prop, deepLdapPropertyAttribute) ?? propertyName;
             string fullTypeName = p.Prop.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
 

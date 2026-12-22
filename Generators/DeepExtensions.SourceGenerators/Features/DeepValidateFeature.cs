@@ -2,8 +2,8 @@
 
 internal class DeepValidateFeature : DeepFeatureBase
 {
-    private readonly INamedTypeSymbol deepValidateAttribute = null!;
-    private readonly INamedTypeSymbol deepValidateIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepValidateAttribute;
+    private readonly INamedTypeSymbol deepValidateIgnoreAttribute;
     private readonly INamedTypeSymbol notifyDataErrorInfoSymbol;
 
 
@@ -17,11 +17,7 @@ internal class DeepValidateFeature : DeepFeatureBase
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, deepValidateAttribute))))
-        {
-            // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, deepValidateIgnoreAttribute, DeepFeatureTypes.Copy);
-        }
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepValidateAttribute, deepValidateIgnoreAttribute);
     }
 
     public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)

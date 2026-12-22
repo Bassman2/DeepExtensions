@@ -2,7 +2,7 @@
 
 namespace Demo.DeepCopy;
 
-[DeepCopy]
+[DeepCopyAttribute]
 public partial class DemoModel : BaseModel
 {
     public string Name { get; set; } = "Peter";

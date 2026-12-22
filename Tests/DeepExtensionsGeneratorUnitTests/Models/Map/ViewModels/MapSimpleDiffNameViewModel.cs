@@ -4,7 +4,7 @@ using DeepExtensionsGeneratorUnitTests.Models;
 
 namespace DeepExtensionsGeneratorUnitTests.ViewModels;
 
-[DeepMap(typeof(MapSimpleModel))]
+[DeepMapAttribute(typeof(MapSimpleModel))]
 public partial class MapSimpleDiffNameViewModel : ObservableObject
 {
     [ObservableProperty]

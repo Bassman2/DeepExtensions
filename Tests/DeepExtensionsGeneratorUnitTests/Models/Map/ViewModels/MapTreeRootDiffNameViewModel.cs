@@ -5,7 +5,7 @@ using DeepExtensionsGeneratorUnitTests.Models;
 
 namespace DeepExtensionsGeneratorUnitTests.ViewModels;
 
-[DeepMap(typeof(MapTreeRootModel))]
+[DeepMapAttribute(typeof(MapTreeRootModel))]
 public partial class MapTreeRootDiffNameViewModel : ObservableObject
 {
     [ObservableProperty]

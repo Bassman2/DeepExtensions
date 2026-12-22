@@ -4,7 +4,7 @@ using DeepExtensionsGeneratorUnitTests.Models;
 
 namespace DeepExtensionsGeneratorUnitTests.ViewModels;
 
-[DeepMap(typeof(MapConverterModel))]
+[DeepMapAttribute(typeof(MapConverterModel))]
 public partial class MapConverterClassViewModel : ObservableObject
 {
     [ObservableProperty]

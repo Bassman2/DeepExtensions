@@ -5,7 +5,7 @@ using DeepExtensionsGeneratorUnitTests.Models;
 
 namespace DeepExtensionsGeneratorUnitTests.ViewModels;
 
-[DeepMap(typeof(ListSimpleModel))]
+[DeepMapAttribute(typeof(ListSimpleModel))]
 public partial class MapListSimpleViewModel : ObservableObject
 {
     [DeepMapProperty]
