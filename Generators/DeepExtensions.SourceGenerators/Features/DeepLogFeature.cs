@@ -78,17 +78,17 @@ internal class DeepLogFeature : DeepFeatureBase
                 sb.AppendLine($"        // {p.PropName} {p.PropType}");
                 switch (p.PropType)
                 {
-                case TypeClass.Value:
+                case PropertyTypeCategory.Value:
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine(CultureInfo.InvariantCulture, $\"  {p.PropName} = {{{p.PropName}}}\");");
                     break;
-                case TypeClass.Reference:
+                case PropertyTypeCategory.Reference:
                     sb.AppendLine($"        {p.PropName}.AppendDeepLog(sb, indent + 1, visited);");
                     break;
-                case TypeClass.NullableReference:
+                case PropertyTypeCategory.NullableReference:
                     sb.AppendLine($"        {p.PropName}?.AppendDeepLog(sb, indent + 1, visited);");
                     break;
-                case TypeClass.ReferenceArray:
-                case TypeClass.ReferenceList:
+                case PropertyTypeCategory.ReferenceArray:
+                case PropertyTypeCategory.ReferenceList:
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} [\");");
                     sb.AppendLine($"        foreach (var item in {p.PropName})");
                     sb.AppendLine($"        {{");
@@ -96,8 +96,8 @@ internal class DeepLogFeature : DeepFeatureBase
                     sb.AppendLine($"        }}");
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  ]\");"); 
                     break;
-                case TypeClass.ValueArray:
-                case TypeClass.ValueList:
+                case PropertyTypeCategory.ValueArray:
+                case PropertyTypeCategory.ValueList:
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} [\");");
                     sb.AppendLine($"        foreach (var item in {p.PropName})");
                     sb.AppendLine($"        {{");

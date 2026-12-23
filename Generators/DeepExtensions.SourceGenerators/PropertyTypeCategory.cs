@@ -1,6 +1,6 @@
 ﻿namespace DeepExtensions.SourceGenerators;
 
-internal enum TypeClass
+internal enum PropertyTypeCategory
 {
     Unknown,
     ReferenceArray,

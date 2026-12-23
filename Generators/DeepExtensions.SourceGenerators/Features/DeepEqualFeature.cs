@@ -65,13 +65,13 @@ internal class DeepEqualFeature : DeepFeatureBase
             sb.Append("            ");
             sb.AppendLine(p.PropType switch
             {
-                TypeClass.ReferenceArray    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                TypeClass.ValueArray        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                TypeClass.ReferenceList     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                TypeClass.ValueList         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                TypeClass.Reference         /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
-                TypeClass.NullableReference /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
-                TypeClass.Value             /**/ => $"{p.PropName} == other.{p.PropName} &&",
+                PropertyTypeCategory.ReferenceArray    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
+                PropertyTypeCategory.ValueArray        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
+                PropertyTypeCategory.ReferenceList     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
+                PropertyTypeCategory.ValueList         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
+                PropertyTypeCategory.Reference         /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
+                PropertyTypeCategory.NullableReference /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
+                PropertyTypeCategory.Value             /**/ => $"{p.PropName} == other.{p.PropName} &&",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }
