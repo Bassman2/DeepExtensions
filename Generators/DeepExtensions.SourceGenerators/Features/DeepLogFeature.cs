@@ -55,7 +55,7 @@ internal class DeepLogFeature : DeepFeatureBase
                     string pad = new string(' ', indent * 2);
                     if (!visited.Add(this))
                     {
-                        sb.AppendLine($"{pad}  {{{className}}} (Cyclic Reference)");
+                        sb.AppendLine($"{pad}{{{className}}} (Cyclic Reference)");
                         return;
                     }
 
@@ -112,6 +112,7 @@ internal class DeepLogFeature : DeepFeatureBase
                 }
             }
         }
+        sb.AppendLine("        sb.AppendLine($\"{pad}}}\");");
         sb.AppendLine("    }");
     }
 }
