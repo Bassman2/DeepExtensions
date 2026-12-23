@@ -1,8 +1,8 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.Models;
+namespace DeepExtensionsGeneratorUnitTests.DeepCopy.Models;
 
-[DeepCopyAttribute]
+[DeepCopy]
 public partial class CopyRootModel : CopyBaseModel
 {
     public string Name { get; set; } = "";

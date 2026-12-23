@@ -1,4 +1,4 @@
-﻿namespace DeepExtensionsGeneratorUnitTests.Models;
+﻿namespace DeepExtensionsGeneratorUnitTests.DeepMap.Models;
 
 public class MapTreeLeafModel(string? name = null)
 {

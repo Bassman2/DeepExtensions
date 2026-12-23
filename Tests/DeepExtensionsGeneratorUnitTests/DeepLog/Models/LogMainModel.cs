@@ -3,7 +3,7 @@
 namespace DeepExtensionsGeneratorUnitTests.DeepLog.Models;
 
 [DeepLog]
-public partial class LogRootModel : LogBaseModel
+public partial class LogMainModel : LogBaseModel
 {
     public string Name { get; set; } = "";
     public double Value { get; set; }

@@ -1,6 +1,6 @@
-﻿using DeepExtensionsGeneratorUnitTests.Models;
+﻿using DeepExtensionsGeneratorUnitTests.DeepCopy.Models;
 
-namespace DeepExtensionsGeneratorUnitTests;
+namespace DeepExtensionsGeneratorUnitTests.DeepCopy;
 
 [TestClass]
 public sealed class DeepCopyTests

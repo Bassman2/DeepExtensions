@@ -1,6 +1,6 @@
-﻿using DeepExtensionsGeneratorUnitTests.Models;
+﻿using DeepExtensionsGeneratorUnitTests.DeepEqual.Models;
 
-namespace DeepExtensionsGeneratorUnitTests;
+namespace DeepExtensionsGeneratorUnitTests.DeepEqual;
 
 [TestClass]
 public sealed class DeepEqualTests

@@ -1,11 +1,11 @@
 ﻿//#pragma warning disable IDE0017 
 
 using System.Collections.ObjectModel;
-using DeepExtensionsGeneratorUnitTests.Models;
-using DeepExtensionsGeneratorUnitTests.ViewModels;
+using DeepExtensionsGeneratorUnitTests.DeepMap.Models;
+using DeepExtensionsGeneratorUnitTests.DeepMap.ViewModels;
 
 
-namespace DeepExtensionsGeneratorUnitTests;
+namespace DeepExtensionsGeneratorUnitTests.DeepMap;
 
 [TestClass]
 public sealed class ObservableModelGeneratorTests

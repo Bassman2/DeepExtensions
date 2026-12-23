@@ -1,8 +1,8 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.Models;
+namespace DeepExtensionsGeneratorUnitTests.DeepEqual.Models;
 
-[DeepEqual, DeepCopyAttribute]
+[DeepEqual, DeepCopy]
 public partial class EqualRootModel : EqualBaseModel
 {
     public string Name { get; set; } = "";

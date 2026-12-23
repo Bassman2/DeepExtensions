@@ -1,9 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
-using DeepExtensionsGeneratorUnitTests.Models;
+using DeepExtensionsGeneratorUnitTests.DeepMap.Models;
 using System.Collections.ObjectModel;
 
-namespace DeepExtensionsGeneratorUnitTests.ViewModels;
+namespace DeepExtensionsGeneratorUnitTests.DeepMap.ViewModels;
 
 [DeepMap(typeof(List<MapSelfLeafModel>))]
 public partial class MapSelfSectionViewModel : ObservableObject

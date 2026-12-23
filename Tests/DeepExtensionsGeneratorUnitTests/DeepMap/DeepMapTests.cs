@@ -1,4 +1,4 @@
-﻿namespace DeepExtensionsGeneratorUnitTests;
+﻿namespace DeepExtensionsGeneratorUnitTests.DeepMap;
 
 [TestClass]
 public sealed class DeepMapTests

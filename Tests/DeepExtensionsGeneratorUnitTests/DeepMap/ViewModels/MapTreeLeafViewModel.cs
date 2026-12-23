@@ -1,8 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using DeepExtensions;
-using DeepExtensionsGeneratorUnitTests.Models;
+using DeepExtensionsGeneratorUnitTests.DeepMap.Models;
 
-namespace DeepExtensionsGeneratorUnitTests.ViewModels;
+namespace DeepExtensionsGeneratorUnitTests.DeepMap.ViewModels;
 
 [DeepMapAttribute(typeof(MapTreeLeafModel))]
 public partial class MapTreeLeafViewModel : ObservableObject
