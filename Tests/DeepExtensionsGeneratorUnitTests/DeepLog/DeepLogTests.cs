@@ -27,43 +27,43 @@ public sealed class DeepLogTests
 
         string expectedLog =
             """
-            LogMainModel: {
+            LogMainModel {
               LogBaseModel (Cyclic Reference)
               Name = Peter
-              Value = 10,5
-              LogLeafModel: {
+              Value = 10.5
+              LogLeafModel {
                 Name = Leaf
-                Value = 5,5
+                Value = 5.5
                 NameX = 
                 ValueX = 0
               }
               LeaveList [
-              LogLeafModel: {
-                Name = ListLeafA
-                Value = 2,5
-                NameX = 
-                ValueX = 0
-              }
-              LogLeafModel: {
-                Name = ListLeafB
-                Value = 7,3
-                NameX = 
-                ValueX = 0
-              }
+                LogLeafModel {
+                  Name = ListLeafA
+                  Value = 2.5
+                  NameX = 
+                  ValueX = 0
+                }
+                LogLeafModel {
+                  Name = ListLeafB
+                  Value = 7.3
+                  NameX = 
+                  ValueX = 0
+                }
               ]
               LeaveArray [
-              LogLeafModel: {
-                Name = ArrayLeafA
-                Value = 9,5
-                NameX = 
-                ValueX = 0
-              }
-              LogLeafModel: {
-                Name = ArrayLeafB
-                Value = 3,3
-                NameX = 
-                ValueX = 0
-              }
+                LogLeafModel {
+                  Name = ArrayLeafA
+                  Value = 9.5
+                  NameX = 
+                  ValueX = 0
+                }
+                LogLeafModel {
+                  Name = ArrayLeafB
+                  Value = 3.3
+                  NameX = 
+                  ValueX = 0
+                }
               ]
               Password = ******
             }

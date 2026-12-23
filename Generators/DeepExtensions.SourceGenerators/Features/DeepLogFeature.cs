@@ -33,7 +33,7 @@ internal class DeepLogFeature : DeepFeatureBase
         return true;
     }
 
-    public override string[] GetUsings() => [ "System.Text", "System.Collections.Generic" ];
+    public override string[] GetUsings() => [ "System.Text", "System.Collections.Generic", "System.Globalization" ];
     public override string[] GetInterfaces(string className) => [ "IDeepLog" ];
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
@@ -52,14 +52,13 @@ internal class DeepLogFeature : DeepFeatureBase
 
                 public{{{methodModifier}}} void AppendDeepLog(StringBuilder sb, int indent, HashSet<object> visited)
                 {
-                    string pad = new string(' ', indent * 2);
                     if (!visited.Add(this))
                     {
-                        sb.AppendLine($"{pad}{{{className}}} (Cyclic Reference)");
+                        sb.Append(' ', indent * 2).AppendLine($"{{{className}}} (Cyclic Reference)");
                         return;
                     }
 
-                    sb.AppendLine($"{pad}{{{className}}}: {{");
+                    sb.Append(' ', indent * 2).AppendLine($"{{{className}}} {{");
             """);
 
         if (hasLocalBaseClass)
@@ -72,7 +71,7 @@ internal class DeepLogFeature : DeepFeatureBase
             if (HasAttribute(p.Prop, deepLogMaskAttribute))
             {
                 sb.AppendLine($"        // {p.PropName} Masked");
-                sb.AppendLine($"        sb.AppendLine($\"{{pad}}  {p.PropName} = ******\");");
+                sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} = ******\");");
             }
             else
             {
@@ -80,7 +79,7 @@ internal class DeepLogFeature : DeepFeatureBase
                 switch (p.PropType)
                 {
                 case TypeClass.Value:
-                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  {p.PropName} = {{{p.PropName}.ToString()}}\");");
+                    sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine(CultureInfo.InvariantCulture, $\"  {p.PropName} = {{{p.PropName}}}\");");
                     break;
                 case TypeClass.Reference:
                     sb.AppendLine($"        {p.PropName}.AppendDeepLog(sb, indent + 1, visited);");
@@ -90,29 +89,29 @@ internal class DeepLogFeature : DeepFeatureBase
                     break;
                 case TypeClass.ReferenceArray:
                 case TypeClass.ReferenceList:
-                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  {p.PropName} [\");");
+                    sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} [\");");
                     sb.AppendLine($"        foreach (var item in {p.PropName})");
                     sb.AppendLine($"        {{");
-                    sb.AppendLine($"            item.AppendDeepLog(sb, indent + 1, visited);");
+                    sb.AppendLine($"            item.AppendDeepLog(sb, indent + 2, visited);");
                     sb.AppendLine($"        }}");
-                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  ]\");"); 
+                    sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  ]\");"); 
                     break;
                 case TypeClass.ValueArray:
                 case TypeClass.ValueList:
-                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  {p.PropName} [\");");
+                    sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} [\");");
                     sb.AppendLine($"        foreach (var item in {p.PropName})");
                     sb.AppendLine($"        {{");
-                    sb.AppendLine($"            sb.AppendLine($\"{{pad}}  {{item.ToString()}},\");");
+                    sb.AppendLine($"            sb.Append(' ', indent * 2).AppendLine(CultureInfo.InvariantCulture, $\"  {{item}},\");");
                     sb.AppendLine($"        }}");
-                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  ]\");");
+                    sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  ]\");");
                     break;
                 default:
-                    sb.AppendLine($"        sb.Append($\"{{pad}}  {p.PropName} = TODO {p.PropType}\");");
+                    sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} = TODO {p.PropType}\");");
                     break;
                 }
             }
         }
-        sb.AppendLine("        sb.AppendLine($\"{pad}}}\");");
+        sb.AppendLine("        sb.Append(' ', indent * 2).AppendLine(\"}\");");
         sb.AppendLine("    }");
     }
 }
