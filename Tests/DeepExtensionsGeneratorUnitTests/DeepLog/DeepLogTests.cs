@@ -50,7 +50,8 @@ public sealed class DeepLogTests
                 NameX = 
                 ValueX = 0
               }
-              ]  LeaveArray [
+              ]
+              LeaveArray [
               LogLeafModel: {
                 Name = ArrayLeafA
                 Value = 9,5
@@ -63,7 +64,8 @@ public sealed class DeepLogTests
                 NameX = 
                 ValueX = 0
               }
-              ]  Password = ******
+              ]
+              Password = ******
             }
             
             """;

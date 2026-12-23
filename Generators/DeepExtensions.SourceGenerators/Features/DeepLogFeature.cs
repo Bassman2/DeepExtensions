@@ -95,7 +95,7 @@ internal class DeepLogFeature : DeepFeatureBase
                     sb.AppendLine($"        {{");
                     sb.AppendLine($"            item.AppendDeepLog(sb, indent + 1, visited);");
                     sb.AppendLine($"        }}");
-                    sb.AppendLine($"        sb.Append($\"{{pad}}  ]\");"); 
+                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  ]\");"); 
                     break;
                 case TypeClass.ValueArray:
                 case TypeClass.ValueList:
@@ -104,7 +104,7 @@ internal class DeepLogFeature : DeepFeatureBase
                     sb.AppendLine($"        {{");
                     sb.AppendLine($"            sb.AppendLine($\"{{pad}}  {{item.ToString()}},\");");
                     sb.AppendLine($"        }}");
-                    sb.AppendLine($"        sb.Append($\"{{pad}}  ]\");");
+                    sb.AppendLine($"        sb.AppendLine($\"{{pad}}  ]\");");
                     break;
                 default:
                     sb.AppendLine($"        sb.Append($\"{{pad}}  {p.PropName} = TODO {p.PropType}\");");
