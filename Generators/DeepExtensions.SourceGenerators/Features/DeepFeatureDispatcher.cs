@@ -76,7 +76,7 @@ internal sealed class DeepFeatureDispatcher
         return sb.ToString();
     }
 
-    public void CreateAdditionalFiles(DeepFeatureTypes flag)
-     => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateAdditionalFiles());
+    public void CreateAdditionalFiles(INamedTypeSymbol cl, string className, bool hasLocalBaseClass, DeepFeatureTypes flag)
+     => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateAdditionalFiles(cl, className, hasLocalBaseClass));
 
 }

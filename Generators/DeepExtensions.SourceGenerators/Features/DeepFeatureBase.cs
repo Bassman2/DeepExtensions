@@ -35,7 +35,7 @@ internal abstract class DeepFeatureBase
     public virtual void CreateExtensions(StringBuilder sb, string className)
     { } 
 
-    public virtual void CreateAdditionalFiles()
+    public virtual void CreateAdditionalFiles(INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     { }
 
     #region Helper Methods
