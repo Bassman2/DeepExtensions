@@ -17,22 +17,12 @@ internal class DeepMapFeature : DeepFeatureBase
         deepMapListPropertyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepMapListPropertyAttribute")!;
     }
 
-    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
     {
         ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateClassOnly, FeatureType, deepMapAttribute, deepMapIgnoreAttribute);
-
-
-        //foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepMapAttribute))))
-        //{
-        //    // already in the collection with this flag
-        //    if (Contains(classCollection, cl, DeepFeatureTypes.Map)) continue;
-
-        //    // add to collection
-        //    GetOrCreate(classCollection, cl).FeatureTypes |= DeepFeatureTypes.Map;
-        //}
     }
 
-    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data)
     {
         if (!IsPartial(cl))
         {
@@ -49,7 +39,7 @@ internal class DeepMapFeature : DeepFeatureBase
         string modelType = attr != null ? attr.ConstructorArguments.FirstOrDefault().Value?.ToString() ?? "" : string.Empty;
         INamedTypeSymbol? modelSymbol = Compilation.GetTypeByMetadataName(modelType);
 
-        List<PropData> propertyList = [.. LoopOverProperties(cl, deepMapIgnoreAttribute)];
+        List<SourceGenerators.PropertyData> propertyList = [.. LoopOverProperties(cl, deepMapIgnoreAttribute)];
         // add constructor
 
         sb.Append(
@@ -412,7 +402,8 @@ internal class DeepMapFeature : DeepFeatureBase
         return string.Empty;
     }
 
-    public bool IsObservableCollection(ITypeSymbol symbol) => symbol is INamedTypeSymbol namedType && namedType.IsGenericType && namedType.OriginalDefinition.ToDisplayString() == "System.Collections.ObjectModel.ObservableCollection<T>";
+    public bool IsObservableCollection(ITypeSymbol symbol) 
+        => symbol is INamedTypeSymbol namedType && namedType.IsGenericType && namedType.OriginalDefinition.ToDisplayString() == "System.Collections.ObjectModel.ObservableCollection<T>";
 
     public ITypeSymbol? GetInnerType(ITypeSymbol symbol, int index = 0)
     {
@@ -433,6 +424,16 @@ internal class DeepMapFeature : DeepFeatureBase
         return null;
     }
 
+    // TODO
+    public bool ImplementsInterface(ITypeSymbol symbol, INamedTypeSymbol? interfaceSymbol)
+    {
+        if (interfaceSymbol is null)
+            return false;
+
+        return SymbolEqualityComparer.Default.Equals(symbol, interfaceSymbol) ||
+               symbol.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i, interfaceSymbol));
+    }
+
     public bool ImplementsInterface(ITypeSymbol symbol, string interfaceFullyQualifiedName)
     {
         if (symbol.AllInterfaces.Any(i => i.ToDisplayString() == interfaceFullyQualifiedName))
@@ -447,8 +448,10 @@ internal class DeepMapFeature : DeepFeatureBase
         return false;
     }
 
-    public bool HasNamedArgument(AttributeData data, string name) => data.NamedArguments.Any(a => a.Key == name);
+    public bool HasNamedArgument(AttributeData data, string name) 
+        => data.NamedArguments.Any(a => a.Key == name);
 
-    public KeyValuePair<string, TypedConstant>? GetNamedArgument(AttributeData data, string name) => data.NamedArguments.FirstOrDefault(a => a.Key == name);
+    public KeyValuePair<string, TypedConstant>? GetNamedArgument(AttributeData data, string name) 
+        => data.NamedArguments.FirstOrDefault(a => a.Key == name);
 
 }

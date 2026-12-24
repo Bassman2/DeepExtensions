@@ -13,7 +13,7 @@ internal class DeepDtoFeature : DeepFeatureBase
         deepDtoIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDtoIgnoreAttribute")!;
     }
 
-    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
     {
         ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateClassOnly, FeatureType, deepDtoAttribute, deepDtoIgnoreAttribute);
 

@@ -38,7 +38,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
             Distinct(SymbolEqualityComparer.Default).
             OfType<INamedTypeSymbol>()];
 
-        Dictionary<INamedTypeSymbol, GenData> classCollection = new(SymbolEqualityComparer.Default);
+        Dictionary<INamedTypeSymbol, ClassData> classCollection = new(SymbolEqualityComparer.Default);
 
         featureDispatcher.CollectClasses(allClasses, classCollection);
 

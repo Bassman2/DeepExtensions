@@ -18,9 +18,9 @@ internal abstract class DeepFeatureBase
         FeatureType = featureType;
     }
 
-    public abstract void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection);
+    public abstract void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection);
 
-    public virtual bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data) => true;
+    public virtual bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data) => true;
 
     public virtual string[] GetUsings() => [];
 
@@ -40,13 +40,13 @@ internal abstract class DeepFeatureBase
 
     #region Helper Methods
 
-    protected IEnumerable<PropData> LoopOverProperties(INamedTypeSymbol cl, INamedTypeSymbol ignoreAttibut, INamedTypeSymbol? propertyAttribute = null, INamedTypeSymbol? specialAttribute = null)
+    protected IEnumerable<PropertyData> LoopOverProperties(INamedTypeSymbol cl, INamedTypeSymbol ignoreAttibut, INamedTypeSymbol? propertyAttribute = null, INamedTypeSymbol? specialAttribute = null)
     {
         return
             cl.GetMembers().
             OfType<IPropertySymbol>().
             Where(p => !p.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, ignoreAttibut))).
-            Select(p => new PropData(p, p.Name, PropertyTypeClassifier.Classify(p, propertyAttribute, specialAttribute)));
+            Select(p => new PropertyData(p, p.Name, PropertyTypeClassifier.Classify(p, propertyAttribute, specialAttribute)));
             //Select(p => new PropData(p, p.Name, ClassifyPropertyType(p, propertyAttribute)));
     }
 

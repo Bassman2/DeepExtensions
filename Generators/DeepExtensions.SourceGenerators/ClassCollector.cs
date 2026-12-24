@@ -8,7 +8,7 @@ internal static class ClassCollector
 
     public static void Collect(
         List<INamedTypeSymbol> allClasses,
-        Dictionary<INamedTypeSymbol, GenData> classCollection,
+        Dictionary<INamedTypeSymbol, ClassData> classCollection,
         Propagate propagate,
         DeepFeatureTypes featureType,
         INamedTypeSymbol featureAttribute,
@@ -22,7 +22,7 @@ internal static class ClassCollector
 
     #region private
 
-    private static void RecursiveScan(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, Propagate propagate, DeepFeatureTypes flag, INamedTypeSymbol? ignoreAttr)
+    private static void RecursiveScan(Dictionary<INamedTypeSymbol, ClassData> classCollection, INamedTypeSymbol cl, Propagate propagate, DeepFeatureTypes flag, INamedTypeSymbol? ignoreAttr)
     {
         // already in the collection with this flag
         if (Contains(classCollection, cl, flag)) return;
@@ -52,7 +52,7 @@ internal static class ClassCollector
         }
     }
 
-    private static void ScanType(Dictionary<INamedTypeSymbol, GenData> classCollection, ITypeSymbol type, Propagate propagate, DeepFeatureTypes flag, INamedTypeSymbol? ignoreAttr)
+    private static void ScanType(Dictionary<INamedTypeSymbol, ClassData> classCollection, ITypeSymbol type, Propagate propagate, DeepFeatureTypes flag, INamedTypeSymbol? ignoreAttr)
     {
         if (type is IArrayTypeSymbol arrayType)
         {
@@ -82,13 +82,13 @@ internal static class ClassCollector
     private static bool HasAttribute(ISymbol symbol, INamedTypeSymbol attribute)
         => symbol.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, attribute));
 
-    private static bool Contains(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl, DeepFeatureTypes flag)
+    private static bool Contains(Dictionary<INamedTypeSymbol, ClassData> classCollection, INamedTypeSymbol cl, DeepFeatureTypes flag)
         => classCollection.TryGetValue(cl, out var data) && data.FeatureTypes.HasFlag(flag);
 
     private static bool IsScannableClass(INamedTypeSymbol cl)
         => cl.DeclaringSyntaxReferences.Length > 0;
     
-    private static GenData GetOrCreate(Dictionary<INamedTypeSymbol, GenData> classCollection, INamedTypeSymbol cl)
+    private static ClassData GetOrCreate(Dictionary<INamedTypeSymbol, ClassData> classCollection, INamedTypeSymbol cl)
     {
         if (!classCollection.TryGetValue(cl, out var data))
         {

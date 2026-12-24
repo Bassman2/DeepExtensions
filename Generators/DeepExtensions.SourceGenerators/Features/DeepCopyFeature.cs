@@ -11,12 +11,12 @@ internal class DeepCopyFeature : DeepFeatureBase
         deepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
     }
 
-    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
     {
         ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepCopyAttribute, deepCopyIgnoreAttribute);
     }
 
-    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data)
     {
         if (!IsPartial(cl))
         {

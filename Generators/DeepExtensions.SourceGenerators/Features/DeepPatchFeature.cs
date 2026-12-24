@@ -15,12 +15,12 @@ internal class DeepPatchFeature : DeepFeatureBase
         //deepDbPrimaryKeyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDbPrimaryKeyAttribute")!;
     }
 
-    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
     {
         
     }
 
-    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data)
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data)
     {
         if (!IsPartial(cl))
         {
