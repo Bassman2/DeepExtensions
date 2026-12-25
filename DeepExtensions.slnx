@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Demo/">
+    <Project Path="Demo/DeepExtensionsDemo/DeepExtensionsDemo.csproj" Id="d43cd72e-2fe9-4d7d-8dae-d92f27bc6643" />
+  </Folder>
   <Folder Name="/docs/">
     <File Path="docs/DeepCopy.md" />
     <File Path="docs/DeepDb.md" />

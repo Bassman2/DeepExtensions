@@ -22,25 +22,31 @@ internal sealed class DeepFeatureDispatcher
     public DeepFeatureDispatcher(GeneratorContext generatorContext)
     {
         allFeatures = [
+            // default class
             new DeepCopyFeature(generatorContext, "DeepCopy", DeepFeatureTypes.Copy),
-            new DeepDbFeature(generatorContext, "DeepDb", DeepFeatureTypes.Db),
             new DeepDiffFeature(generatorContext, "DeepDiff", DeepFeatureTypes.Diff),
             new DeepDtoFeature(generatorContext, "DeepDto", DeepFeatureTypes.Dto),
             new DeepEqualFeature(generatorContext, "DeepEqual", DeepFeatureTypes.Equal),
-            new DeepLdapFeature(generatorContext, "DeepLdap", DeepFeatureTypes.Ldap),
             new DeepLogFeature(generatorContext, "DeepLog", DeepFeatureTypes.Log),
-            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
+            new DeepMergeFeature(generatorContext, "DeepMerge", DeepFeatureTypes.Merge),
             new DeepPatchFeature(generatorContext, "DeepPatch", DeepFeatureTypes.Patch),
             new DeepResetFeature(generatorContext, "DeepReset", DeepFeatureTypes.Reset),
-            new DeepValidateFeature(generatorContext, "DeepValidate", DeepFeatureTypes.Validate)
+
+            // MVVM
+            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
+            new DeepValidateFeature(generatorContext, "DeepValidate", DeepFeatureTypes.Validate),
+
+            // special
+            new DeepDbFeature(generatorContext, "DeepDb", DeepFeatureTypes.Db),
+            new DeepLdapFeature(generatorContext, "DeepLdap", DeepFeatureTypes.Ldap)
         ];
 
     }
 
-    public void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
          => allFeatures.ForEach(f => f.CollectClasses(allClasses, classCollection));
 
-    public void CheckForErrorsAndWarnings(INamedTypeSymbol cl, GenData data, DeepFeatureTypes flag)
+    public void CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data, DeepFeatureTypes flag)
         => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CheckForErrorsAndWarnings(cl, data));
 
 
@@ -57,7 +63,7 @@ internal sealed class DeepFeatureDispatcher
         if (list.Any())
         {
             string str = string.Join(", ", list);
-            sb.AppendLine($": {str}");
+            sb.AppendLine($" : {str}");
         }
         else
         { 
@@ -76,7 +82,7 @@ internal sealed class DeepFeatureDispatcher
         return sb.ToString();
     }
 
-    public void CreateAdditionalFiles(DeepFeatureTypes flag)
-     => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateAdditionalFiles());
+    public void CreateAdditionalFiles(INamedTypeSymbol cl, string className, bool hasLocalBaseClass, DeepFeatureTypes flag)
+     => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CreateAdditionalFiles(cl, className, hasLocalBaseClass));
 
 }

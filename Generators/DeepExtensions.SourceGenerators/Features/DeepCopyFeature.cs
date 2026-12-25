@@ -2,22 +2,29 @@
 
 internal class DeepCopyFeature : DeepFeatureBase
 {
-    public INamedTypeSymbol DeepCopyAttribute = null!;
-    public INamedTypeSymbol DeepCopyIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepCopyAttribute;
+    private readonly INamedTypeSymbol deepCopyIgnoreAttribute;
 
     public DeepCopyFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepCopyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyAttribute")!;
-        DeepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
+        deepCopyAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyAttribute")!;
+        deepCopyIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepCopyIgnoreAttribute")!;
     }
 
-    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepCopyAttribute))))
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepCopyAttribute, deepCopyIgnoreAttribute);
+    }
+
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data)
+    {
+        if (!IsPartial(cl))
         {
-            // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, DeepCopyIgnoreAttribute, DeepFeatureTypes.Copy);
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepCopyNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
         }
+        return true;
     }
 
     public override string[] GetInterfaces(string className) => [$"IDeepCopy<{className}>"];
@@ -57,18 +64,18 @@ internal class DeepCopyFeature : DeepFeatureBase
             sb.AppendLine("        base.DeepCopyTo(target, visited);");
         }
 
-        foreach (var p in LoopOverProperties(cl, DeepCopyIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepCopyIgnoreAttribute))
         {
             sb.Append("        ");
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                TypeClass.ReferenceArray    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName});",
-                TypeClass.ValueArray        /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
-                TypeClass.ReferenceList     /**/ => $"target.{p.PropName} = [.. DeepComparer.CopyItems(this.{p.PropName})];",
-                TypeClass.ValueList         /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
-                TypeClass.Reference         /**/ => $"target.{p.PropName} = this.{p.PropName}.DeepCopy(visited);",
-                TypeClass.NullableReference /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
-                TypeClass.Value             /**/ => $"target.{p.PropName} = this.{p.PropName};",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName});",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"target.{p.PropName} = [.. DeepComparer.CopyItems(this.{p.PropName})];",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"target.{p.PropName} = this.{p.PropName}.DeepCopy(visited);",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
+                (PropertyTypeCategory.Value, _)             /**/ => $"target.{p.PropName} = this.{p.PropName};",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

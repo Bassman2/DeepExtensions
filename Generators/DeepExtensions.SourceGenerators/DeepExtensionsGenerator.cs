@@ -38,7 +38,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
             Distinct(SymbolEqualityComparer.Default).
             OfType<INamedTypeSymbol>()];
 
-        Dictionary<INamedTypeSymbol, GenData> classCollection = new(SymbolEqualityComparer.Default);
+        Dictionary<INamedTypeSymbol, ClassData> classCollection = new(SymbolEqualityComparer.Default);
 
         featureDispatcher.CollectClasses(allClasses, classCollection);
 
@@ -72,7 +72,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
         featureDispatcher.CreateUsings(sb, featureTypes);
         
-        sb.AppendLine(
+        sb.Append(
             $$"""
             using DeepExtensions;
             
@@ -83,11 +83,7 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
         featureDispatcher.CreateInterfaces(sb, className, featureTypes);
 
-        sb.AppendLine(
-            """
-            {
-
-            """);
+        sb.AppendLine("{");
 
         featureDispatcher.CreateBody(sb, cl, className, hasLocalBaseClass, featureTypes);
         

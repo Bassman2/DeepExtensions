@@ -5,7 +5,7 @@
     <Version>0.7.6.0</Version>
 	<LangVersion>latest</LangVersion>
 	<Nullable>enable</Nullable>
-    <NoWarn>$(NoWarn);IDE0290</NoWarn>
+    <NoWarn>$(NoWarn);IDE0028;IDE0090;IDE0290</NoWarn>
   </PropertyGroup>
 
 </Project>

@@ -56,12 +56,12 @@ public static class LdapTestHelper
         var addMethod = typeof(SearchResultAttributeCollection).GetMethod(
             "Add",
             BindingFlags.Instance | BindingFlags.NonPublic,
-            new[] { typeof(string), typeof(DirectoryAttribute) });
+            [ typeof(string), typeof(DirectoryAttribute) ]);
 
         foreach (var (name, values) in attributes)
         {
             var dirAttr = new DirectoryAttribute(name, values);
-            addMethod?.Invoke(collection, new object[] { name, dirAttr });
+            addMethod?.Invoke(collection, [ name, dirAttr ]);
         }
 
         // 3. SearchResultEntry über den internal Konstruktor SearchResultEntry(string, SearchResultAttributeCollection) erzeugen
@@ -69,7 +69,7 @@ public static class LdapTestHelper
             typeof(SearchResultEntry),
             BindingFlags.Instance | BindingFlags.NonPublic,
             binder: null,
-            args: new object[] { dn, collection },
+            args: [ dn, collection ],
             culture: null)!;
 
         return entry;

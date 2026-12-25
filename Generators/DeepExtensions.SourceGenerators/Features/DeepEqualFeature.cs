@@ -2,22 +2,29 @@
 
 internal class DeepEqualFeature : DeepFeatureBase
 {
-    public INamedTypeSymbol DeepEqualAttribute = null!;
-    public INamedTypeSymbol DeepEqualIgnoreAttribute = null!;
+    private readonly INamedTypeSymbol deepEqualAttribute;
+    private readonly INamedTypeSymbol deepEqualIgnoreAttribute;
 
     public DeepEqualFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        DeepEqualAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualAttribute")!;
-        DeepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualIgnoreAttribute")!;
+        deepEqualAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualAttribute")!;
+        deepEqualIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepEqualIgnoreAttribute")!;
     }
 
-    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, GenData> classCollection)
+    public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
     {
-        foreach (var cl in allClasses.Where(cl => cl.GetAttributes().Any(attr => SymbolEqualityComparer.Default.Equals(attr.AttributeClass, DeepEqualAttribute))))
+        ClassCollector.Collect(allClasses, classCollection, Propagate.PropagateToAll, FeatureType, deepEqualAttribute, deepEqualIgnoreAttribute);
+    }
+
+    public override bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data)
+    {
+        if (!IsPartial(cl))
         {
-            // recursive over all base and property classes
-            RecursiveScan(classCollection, cl, DeepEqualIgnoreAttribute, DeepFeatureTypes.Equal);
+            var location = cl.Locations.FirstOrDefault() ?? Location.None;
+            Context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DeepEqualNoPartialModifieryError, location, cl.ToDisplayString()));
+            return false;
         }
+        return true;
     }
 
     public override string[] GetInterfaces(string className) => [$"IDeepEqual<{className}>"];
@@ -53,18 +60,18 @@ internal class DeepEqualFeature : DeepFeatureBase
             sb.AppendLine($"            base.IsDeepEqualCore(other, visited) &&");
         }
 
-        foreach (var p in LoopOverProperties(cl, DeepEqualIgnoreAttribute))
+        foreach (var p in LoopOverProperties(cl, deepEqualIgnoreAttribute))
         {
             sb.Append("            ");
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                TypeClass.ReferenceArray    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                TypeClass.ValueArray        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                TypeClass.ReferenceList     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                TypeClass.ValueList         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                TypeClass.Reference         /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
-                TypeClass.NullableReference /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
-                TypeClass.Value             /**/ => $"{p.PropName} == other.{p.PropName} &&",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
+                (PropertyTypeCategory.Value, _)             /**/ => $"{p.PropName} == other.{p.PropName} &&",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

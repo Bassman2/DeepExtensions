@@ -3,19 +3,26 @@
 [Flags]
 public enum DeepFeatureTypes 
 {
-    // flags with global class file scope
+    // default classes
 
-    Copy  = 1 << 0,
-    Db = 1 << 1,
-    Diff = 1 << 2,
-    Dto = 1 << 3,  // no global class
-    Equal = 1 << 4,     
-    Ldap  = 1 << 5,
-    Log = 1 << 6,
-    Map = 1 << 7,
-    Patch = 1 << 8,
-    Reset = 1 << 9,
-    Validate = 1 << 10,
+    Copy =          /**/ 1 << 0,
+    Diff =          /**/ 1 << 1,
+    Dto =           /**/ 1 << 2,  // no global class
+    Equal =         /**/ 1 << 3,     
+    Log =           /**/ 1 << 4,
+    Merge =         /**/ 1 << 5,
+    Patch =         /**/ 1 << 6,
+    Reset =         /**/ 1 << 7,
+
+    // MVVM
+
+    Map =           /**/ 1 << 8,
+    Validate =      /**/ 1 << 9,
+
+    // special
+
+    Db =            /**/ 1 << 10,
+    Ldap =          /**/ 1 << 11,
 
     // planned
 
