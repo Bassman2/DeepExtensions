@@ -34,14 +34,14 @@ internal class DeepDiffFeature : DeepFeatureBase
         using var _ = new Region(sb, FeatureName);
         sb.Append(
             $$"""
-            public{{(hasLocalBaseClass ? " new" : "")}} IReadOnlyList<DeepDiffEntry> DeepDiff({{className}}? other)
+            public IReadOnlyList<DeepDiffEntry> DeepDiff({{className}}? other)
             {
                 var diffs = new List<DeepDiffEntry>();
                 DeepDiff(other, diffs, string.Empty, new HashSet<object>(ReferenceEqualityComparer.Instance));
                 return diffs;
             }
 
-            public{{(hasLocalBaseClass ? " new" : "")}} bool TryDeepDiff({{className}}? other, out IReadOnlyList<DeepDiffEntry> diffs)
+            public bool TryDeepDiff({{className}}? other, out IReadOnlyList<DeepDiffEntry> diffs)
             {
                 var list = new List<DeepDiffEntry>();
                 DeepDiff(other, list, string.Empty, new HashSet<object>(ReferenceEqualityComparer.Instance));
@@ -49,7 +49,7 @@ internal class DeepDiffFeature : DeepFeatureBase
                 return list.Count > 0;
             }
 
-            public{{(hasLocalBaseClass ? " new" : "")}} void DeepDiff({{className}}? other, List<DeepDiffEntry> diffs, string prefix = "", HashSet<object>? visited = null)
+            public void DeepDiff({{className}}? other, List<DeepDiffEntry> diffs, string prefix = "", HashSet<object>? visited = null)
             {
                 if (ReferenceEquals(this, other)) return;
                 if (other is null)
