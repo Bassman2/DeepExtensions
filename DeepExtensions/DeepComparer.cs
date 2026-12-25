@@ -1,8 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace DeepExtensions
 {
-    public class DeepComparer
+    public static class DeepComparer
     {
         public static bool CompareItems<T>(T[] list1, T[] list2) where T : IDeepEqual<T>
         {
@@ -54,6 +55,58 @@ namespace DeepExtensions
                 copy.Add(item.DeepCopy());
             }
             return copy;
+        }
+
+        public static void DiffReference<T>(
+           T? left,
+           T? right,
+           List<DeepDiffEntry> diffs,
+           string prefix,
+           HashSet<object>? visited) where T : class, IDeepDiff<T>
+        {
+            if (ReferenceEquals(left, right)) return;
+
+            if (left is null || right is null)
+            {
+                diffs.Add(new DeepDiffEntry(prefix, left, right));
+                return;
+            }
+
+            left.DeepDiff(right, diffs, prefix, visited);
+        }
+
+        public static void DiffReferenceItems<T>(
+            IReadOnlyList<T>? left,
+            IReadOnlyList<T>? right,
+            List<DeepDiffEntry> diffs,
+            string prefix,
+            HashSet<object>? visited) where T : class, IDeepDiff<T>
+        {
+            if (ReferenceEquals(left, right)) return;
+
+            if (left is null || right is null)
+            {
+                diffs.Add(new DeepDiffEntry(prefix, left, right));
+                return;
+            }
+
+            int minCount = Math.Min(left.Count, right.Count);
+            for (int i = 0; i < minCount; i++)
+            {
+                DiffReference(left[i], right[i], diffs, $"{prefix}[{i}]", visited);
+            }
+
+            // Überzählige Elemente in left
+            for (int i = minCount; i < left.Count; i++)
+            {
+                diffs.Add(new DeepDiffEntry($"{prefix}[{i}]", left[i], null));
+            }
+
+            // Überzählige Elemente in right
+            for (int i = minCount; i < right.Count; i++)
+            {
+                diffs.Add(new DeepDiffEntry($"{prefix}[{i}]", null, right[i]));
+            }
         }
     }
 }

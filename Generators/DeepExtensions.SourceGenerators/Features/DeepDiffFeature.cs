@@ -7,8 +7,8 @@ internal class DeepDiffFeature : DeepFeatureBase
     
     public DeepDiffFeature(GeneratorContext context, string featureName, DeepFeatureTypes featureType) : base(context, featureName, featureType)
     {
-        deepDiffAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDiffAttribute")!;
-        deepDiffIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.deepDiffIgnoreAttribute")!;
+        deepDiffAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDiffAttribute")!;
+        deepDiffIgnoreAttribute = Compilation.GetTypeByMetadataName("DeepExtensions.DeepDiffIgnoreAttribute")!;
     }
 
     public override void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)

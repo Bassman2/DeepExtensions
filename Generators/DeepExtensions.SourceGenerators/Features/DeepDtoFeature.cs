@@ -301,8 +301,7 @@ internal class DeepDtoFeature : DeepFeatureBase
         if (!string.IsNullOrWhiteSpace(converterName))
         {
             var getMethod = cl.GetMembers($"Get{converterName}").OfType<IMethodSymbol>().FirstOrDefault();
-            var dtoType = getMethod?.ReturnType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
-                          ?? p.Prop.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            var dtoType = getMethod?.ReturnType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) ?? p.Prop.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
             var needsDefaultInit = getMethod?.ReturnType.IsReferenceType == true && getMethod.ReturnType.NullableAnnotation != NullableAnnotation.Annotated;
 

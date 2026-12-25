@@ -8,7 +8,7 @@ public sealed class DeepCopyTests
     [TestMethod]
     public void DeepCopyTest()
     {
-        var model = new CopyRootModel {
+        var model = new CopyMainModel {
             BaseName = "Paul",
             BaseValue = 15.5,
             BaseLeaf = new CopyLeafModel { Name = "BaseLeaf", Value = 5.7 },
