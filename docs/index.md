@@ -10,6 +10,7 @@ It eliminates boilerplate code with this core features:
 * [DeepDto](DeepDto.md): Recursive value-based dto handling with automatic circular reference handling.
 * [DeepEqual](DeepEqual.md): Recursive value-based equality comparisons with automatic circular reference handling.
 * [DeepLog](DeepLog.md): Recursive value-based logging with automatic circular reference handling.
+* [DeepMerge](DeepMerge.md): Recursive value-based merging with automatic circular reference handling.
 * [DeepPatch](DeepPatch.md): Recursive value-based patching with automatic circular reference handling.
 * [DeepReset](DeepReset.md): Recursive value-based resetting with automatic circular reference handling.
 
@@ -80,7 +81,7 @@ It eliminates boilerplate code with this core features:
 * In the event of issues caused by duplicate generation in nested libraries, the following may help:
 
 ```xml
-<PackageReference Include="DeepExtensions" Version="0.5.0" PrivateAssets="all" />
+<PackageReference Include="DeepExtensions" PrivateAssets="all" />
 ```
 
 * On: error CS0757: A partial method may not have multiple implementing declarations

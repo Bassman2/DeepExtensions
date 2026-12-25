@@ -6,17 +6,24 @@ Zero-reflection, AOT-compatible, and trimmable .NET source generation library th
 
 ## Core Capabilities
 
-- **DeepCopy** – Recursive object cloning with cycle detection.
-- **DeepDb** – Explicit database synchronization.
-- **DeepEqual** – Recursive value-based object comparison.
-- **DeepLdap** – Explicit LDAP synchronization.
+- **DeepCopy** – Recursive object cloning with automatic circular reference handling.
+- **DeepDiff** - Recursive value-based difference comparisons with automatic circular reference handling.
+- **DeepDto** - Recursive value-based DTO handling with automatic circular reference handling.
+- **DeepEqual** – Recursive value-based equality comparisons with automatic circular reference handling.
+- **DeepLog** - Recursive value-based logging with automatic circular reference handling.
+- **DeepMerge** - Recursive value-based merging with automatic circular reference handling.
+- **DeepPatch** - Recursive value-based patching with automatic circular reference handling.
+- **DeepReset** - Recursive value-based resetting with automatic circular reference handling.
+
+## Mode-View-ViewModel Synchronization Features
 - **DeepMap** – Model-to-ViewModel synchronization with collections and custom converters.
-- **DeepDto** - 🚧 under construction
-- **DeepDiff** - 🚧 under construction
-- **DeepPatch** - 🚧 under construction
-- **DeepValidate** - 🚧 under construction
-- **DeepReset** - 🚧 under construction
-- **DeepLog** - 🚧 under construction
+- **DeepValidate** - Explicit Model-to-ViewModel validation supporting collections, custom property names, and value converters.
+
+## Special Features
+
+- **DeepDb** – Explicit database synchronization.
+- **DeepLdap** – Explicit LDAP synchronization.
+
 
 Built for **CommunityToolkit.Mvvm**, **WPF**, **WinUI**, and **Avalonia**, complete with compile-time Roslyn diagnostics.
 
