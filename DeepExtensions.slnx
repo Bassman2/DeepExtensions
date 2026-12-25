@@ -16,6 +16,7 @@
     <Project Path="Generators/DeepExtensions.SourceGenerators/DeepExtensions.SourceGenerators.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/DeepExtensionsCompilerUnitTests/DeepExtensionsCompilerUnitTests.csproj" Id="ecb168fc-2d98-4579-bd6e-8eea4417aa0c" />
     <Project Path="Tests/DeepExtensionsGeneratorUnitTests/DeepExtensionsGeneratorUnitTests.csproj" />
     <Project Path="Tests/NugetTest/NugetTest.csproj" Id="eadb532d-97fc-48a7-87e9-ec068d76cfd1" />
   </Folder>
