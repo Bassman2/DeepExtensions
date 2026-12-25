@@ -22,17 +22,23 @@ internal sealed class DeepFeatureDispatcher
     public DeepFeatureDispatcher(GeneratorContext generatorContext)
     {
         allFeatures = [
+            // default class
             new DeepCopyFeature(generatorContext, "DeepCopy", DeepFeatureTypes.Copy),
-            new DeepDbFeature(generatorContext, "DeepDb", DeepFeatureTypes.Db),
             new DeepDiffFeature(generatorContext, "DeepDiff", DeepFeatureTypes.Diff),
             new DeepDtoFeature(generatorContext, "DeepDto", DeepFeatureTypes.Dto),
             new DeepEqualFeature(generatorContext, "DeepEqual", DeepFeatureTypes.Equal),
-            new DeepLdapFeature(generatorContext, "DeepLdap", DeepFeatureTypes.Ldap),
             new DeepLogFeature(generatorContext, "DeepLog", DeepFeatureTypes.Log),
-            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
+            new DeepMergeFeature(generatorContext, "DeepMerge", DeepFeatureTypes.Merge),
             new DeepPatchFeature(generatorContext, "DeepPatch", DeepFeatureTypes.Patch),
             new DeepResetFeature(generatorContext, "DeepReset", DeepFeatureTypes.Reset),
-            new DeepValidateFeature(generatorContext, "DeepValidate", DeepFeatureTypes.Validate)
+
+            // MVVM
+            new DeepMapFeature(generatorContext, "DeepMap", DeepFeatureTypes.Map),
+            new DeepValidateFeature(generatorContext, "DeepValidate", DeepFeatureTypes.Validate),
+
+            // special
+            new DeepDbFeature(generatorContext, "DeepDb", DeepFeatureTypes.Db),
+            new DeepLdapFeature(generatorContext, "DeepLdap", DeepFeatureTypes.Ldap)
         ];
 
     }

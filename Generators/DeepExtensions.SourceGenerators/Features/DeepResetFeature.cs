@@ -70,15 +70,15 @@ internal class DeepResetFeature : DeepFeatureBase
             }
 
             // 2. Standard-Reset je nach PropertyTypeCategory
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                PropertyTypeCategory.ReferenceArray    /**/ => $"this.{p.PropName} = [];",
-                PropertyTypeCategory.ValueArray        /**/ => $"this.{p.PropName} = [];",
-                PropertyTypeCategory.ReferenceList     /**/ => $"this.{p.PropName}?.Clear();",
-                PropertyTypeCategory.ValueList         /**/ => $"this.{p.PropName}?.Clear();",
-                PropertyTypeCategory.Reference         /**/ => $"this.{p.PropName}.DeepReset(visited);",
-                PropertyTypeCategory.NullableReference /**/ => $"this.{p.PropName}?.DeepReset(visited);",
-                PropertyTypeCategory.Value             /**/ => $"this.{p.PropName} = default!;",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"this.{p.PropName} = [];",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"this.{p.PropName} = [];",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"this.{p.PropName}?.Clear();",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"this.{p.PropName}?.Clear();",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"this.{p.PropName}.DeepReset(visited);",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"this.{p.PropName}?.DeepReset(visited);",
+                (PropertyTypeCategory.Value, _)             /**/ => $"this.{p.PropName} = default!;",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

@@ -67,15 +67,15 @@ internal class DeepCopyFeature : DeepFeatureBase
         foreach (var p in LoopOverProperties(cl, deepCopyIgnoreAttribute))
         {
             sb.Append("        ");
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                PropertyTypeCategory.ReferenceArray    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName});",
-                PropertyTypeCategory.ValueArray        /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
-                PropertyTypeCategory.ReferenceList     /**/ => $"target.{p.PropName} = [.. DeepComparer.CopyItems(this.{p.PropName})];",
-                PropertyTypeCategory.ValueList         /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
-                PropertyTypeCategory.Reference         /**/ => $"target.{p.PropName} = this.{p.PropName}.DeepCopy(visited);",
-                PropertyTypeCategory.NullableReference /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
-                PropertyTypeCategory.Value             /**/ => $"target.{p.PropName} = this.{p.PropName};",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName});",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"target.{p.PropName} = [.. DeepComparer.CopyItems(this.{p.PropName})];",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"target.{p.PropName} = this.{p.PropName}.DeepCopy(visited);",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
+                (PropertyTypeCategory.Value, _)             /**/ => $"target.{p.PropName} = this.{p.PropName};",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

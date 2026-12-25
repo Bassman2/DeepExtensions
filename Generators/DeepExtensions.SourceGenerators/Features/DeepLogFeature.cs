@@ -76,19 +76,19 @@ internal class DeepLogFeature : DeepFeatureBase
             else
             {
                 sb.AppendLine($"        // {p.PropName} {p.PropType}");
-                switch (p.PropType)
+                switch ((p.PropType, p.IsPropertyNullable))
                 {
-                case PropertyTypeCategory.Value:
+                case (PropertyTypeCategory.Value, _):
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine(CultureInfo.InvariantCulture, $\"  {p.PropName} = {{{p.PropName}}}\");");
                     break;
-                case PropertyTypeCategory.Reference:
+                case (PropertyTypeCategory.Reference, false):
                     sb.AppendLine($"        {p.PropName}.AppendDeepLog(sb, indent + 1, visited);");
                     break;
-                case PropertyTypeCategory.NullableReference:
+                case (PropertyTypeCategory.Reference, true):
                     sb.AppendLine($"        {p.PropName}?.AppendDeepLog(sb, indent + 1, visited);");
                     break;
-                case PropertyTypeCategory.ReferenceArray:
-                case PropertyTypeCategory.ReferenceList:
+                case (PropertyTypeCategory.ReferenceArray, _):
+                case (PropertyTypeCategory.ReferenceList, _):
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} [\");");
                     sb.AppendLine($"        foreach (var item in {p.PropName})");
                     sb.AppendLine($"        {{");
@@ -96,8 +96,8 @@ internal class DeepLogFeature : DeepFeatureBase
                     sb.AppendLine($"        }}");
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  ]\");"); 
                     break;
-                case PropertyTypeCategory.ValueArray:
-                case PropertyTypeCategory.ValueList:
+                case (PropertyTypeCategory.ValueArray, _):
+                case (PropertyTypeCategory.ValueList, _):
                     sb.AppendLine($"        sb.Append(' ', indent * 2).AppendLine($\"  {p.PropName} [\");");
                     sb.AppendLine($"        foreach (var item in {p.PropName})");
                     sb.AppendLine($"        {{");

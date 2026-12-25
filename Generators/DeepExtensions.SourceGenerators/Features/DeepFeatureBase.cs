@@ -46,7 +46,8 @@ internal abstract class DeepFeatureBase
             cl.GetMembers().
             OfType<IPropertySymbol>().
             Where(p => !p.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, ignoreAttibut))).
-            Select(p => new PropertyData(p, p.Name, PropertyTypeClassifier.Classify(p, propertyAttribute, specialAttribute)));
+            Select(p => PropertyTypeClassifier.Classify(p, propertyAttribute, specialAttribute));
+            //Select(p => new PropertyData(p, p.Name, PropertyTypeClassifier.Classify(p, propertyAttribute, specialAttribute)));
             //Select(p => new PropData(p, p.Name, ClassifyPropertyType(p, propertyAttribute)));
     }
 

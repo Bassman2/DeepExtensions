@@ -63,15 +63,15 @@ internal class DeepEqualFeature : DeepFeatureBase
         foreach (var p in LoopOverProperties(cl, deepEqualIgnoreAttribute))
         {
             sb.Append("            ");
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                PropertyTypeCategory.ReferenceArray    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                PropertyTypeCategory.ValueArray        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                PropertyTypeCategory.ReferenceList     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                PropertyTypeCategory.ValueList         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                PropertyTypeCategory.Reference         /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
-                PropertyTypeCategory.NullableReference /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
-                PropertyTypeCategory.Value             /**/ => $"{p.PropName} == other.{p.PropName} &&",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
+                (PropertyTypeCategory.Value, _)             /**/ => $"{p.PropName} == other.{p.PropName} &&",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

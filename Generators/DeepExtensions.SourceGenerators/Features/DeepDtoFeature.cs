@@ -331,34 +331,34 @@ internal class DeepDtoFeature : DeepFeatureBase
         var isNonNullableRef = p.Prop.Type.IsReferenceType && p.Prop.Type.NullableAnnotation != NullableAnnotation.Annotated;
         var defaultInit = isNonNullableRef ? " = default!;" : "";
 
-        switch (p.PropType)
+        switch ((p.PropType, p.IsPropertyNullable))
         {
-        case PropertyTypeCategory.Reference when HasDeepDto(p.Prop.Type, out var childDtoName):
+        case (PropertyTypeCategory.Reference, false) when HasDeepDto(p.Prop.Type, out var childDtoName):
             return new DtoResolvedProperty(p.PropName, dtoPropName, childDtoName, " = default!;",
                 $"source.{p.PropName}.To{childDtoName}()",
                 $"dto.{dtoPropName}.To{p.Prop.Type.Name}()", canWriteBack);
 
-        case PropertyTypeCategory.NullableReference when HasDeepDto(p.Prop.Type, out var childDtoName):
+        case (PropertyTypeCategory.Reference, true) when HasDeepDto(p.Prop.Type, out var childDtoName):
             return new DtoResolvedProperty(p.PropName, dtoPropName, $"{childDtoName}?", "",
                 $"source.{p.PropName}?.To{childDtoName}()",
                 $"dto.{dtoPropName}?.To{p.Prop.Type.Name}()", canWriteBack);
 
-        case PropertyTypeCategory.ReferenceList when TryGetElementDto(p.Prop.Type, out var elemType, out var elemDtoName):
+        case (PropertyTypeCategory.ReferenceList, _) when TryGetElementDto(p.Prop.Type, out var elemType, out var elemDtoName):
             return new DtoResolvedProperty(p.PropName, dtoPropName, $"List<{elemDtoName}>", " = [];",
                 $"[.. source.{p.PropName}.Select(x => x.To{elemDtoName}())]",
                 $"[.. dto.{dtoPropName}.Select(x => x.To{elemType.Name}())]", canWriteBack);
 
-        case PropertyTypeCategory.ReferenceArray when TryGetElementDto(p.Prop.Type, out var elemType, out var elemDtoName):
+        case (PropertyTypeCategory.ReferenceArray, _) when TryGetElementDto(p.Prop.Type, out var elemType, out var elemDtoName):
             return new DtoResolvedProperty(p.PropName, dtoPropName, $"{elemDtoName}[]", " = [];",
                 $"[.. source.{p.PropName}.Select(x => x.To{elemDtoName}())]",
                 $"[.. dto.{dtoPropName}.Select(x => x.To{elemType.Name}())]", canWriteBack);
 
-        case PropertyTypeCategory.ValueList:
+        case (PropertyTypeCategory.ValueList, _):
             return new DtoResolvedProperty(p.PropName, dtoPropName, typeDisplay, defaultInit,
                 $"[.. source.{p.PropName}]",
                 $"[.. dto.{dtoPropName}]", canWriteBack);
 
-        case PropertyTypeCategory.ValueArray:
+        case (PropertyTypeCategory.ValueArray, _):
             return new DtoResolvedProperty(p.PropName, dtoPropName, typeDisplay, defaultInit,
                 $"[.. source.{p.PropName}]",
                 $"[.. dto.{dtoPropName}]", canWriteBack);

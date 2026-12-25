@@ -77,15 +77,15 @@ internal class DeepDiffFeature : DeepFeatureBase
             var pathVar = $"path_{p.PropName}";
             sb.AppendLine($"        var {pathVar} = string.IsNullOrEmpty(prefix) ? nameof({p.PropName}) : $\"{{prefix}}.{{nameof({p.PropName})}}\";");
             sb.Append("        ");
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                PropertyTypeCategory.ReferenceArray    /**/ => $"DeepComparer.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
-                PropertyTypeCategory.ValueArray        /**/ => $"DeepComparer.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
-                PropertyTypeCategory.ReferenceList     /**/ => $"DeepComparer.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
-                PropertyTypeCategory.ValueList         /**/ => $"DeepComparer.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
-                PropertyTypeCategory.Reference         /**/ => $"this.{p.PropName}.DeepDiff(other.{p.PropName}, diffs, {pathVar}, visited);",
-                PropertyTypeCategory.NullableReference /**/ => $"DeepComparer.DiffReference(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
-                PropertyTypeCategory.Value             /**/ => $"if (!Equals(this.{p.PropName}, other.{p.PropName})) diffs.Add(new DeepDiffEntry({pathVar}, this.{p.PropName}, other.{p.PropName}));",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"DeepComparer.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"DeepComparer.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"DeepComparer.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"DeepComparer.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"this.{p.PropName}.DeepDiff(other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"DeepComparer.DiffReference(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.Value, _)             /**/ => $"if (!Equals(this.{p.PropName}, other.{p.PropName})) diffs.Add(new DeepDiffEntry({pathVar}, this.{p.PropName}, other.{p.PropName}));",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

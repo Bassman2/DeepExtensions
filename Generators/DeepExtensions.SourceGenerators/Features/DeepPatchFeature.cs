@@ -64,15 +64,15 @@ internal class DeepPatchFeature : DeepFeatureBase
             var propTypeName = p.Prop.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString();
 
             sb.Append("        ");
-            sb.AppendLine(p.PropType switch
+            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                PropertyTypeCategory.ReferenceArray    /**/ => $"if (!DeepComparer.SequenceEqual(this.{p.PropName}, source.{p.PropName})) {{ this.{p.PropName} = DeepComparer.CopyItems(source.{p.PropName}); changed = true; }}",
-                PropertyTypeCategory.ValueArray        /**/ => $"if (!DeepComparer.SequenceEqual(this.{p.PropName}, source.{p.PropName})) {{ this.{p.PropName} = [.. source.{p.PropName}]; changed = true; }}",
-                PropertyTypeCategory.ReferenceList     /**/ => $"if (DeepComparer.PatchReferenceItems(this.{p.PropName}, source.{p.PropName}, static () => new(), visited)) changed = true;",
-                PropertyTypeCategory.ValueList         /**/ => $"if (DeepComparer.PatchValueItems(this.{p.PropName}, source.{p.PropName})) changed = true;",
-                PropertyTypeCategory.Reference         /**/ => $"if (this.{p.PropName}.DeepPatch(source.{p.PropName}, visited)) changed = true;",
-                PropertyTypeCategory.NullableReference /**/ => $"if (DeepComparer.PatchReference(this.{p.PropName}, source.{p.PropName}, val => this.{p.PropName} = val, static () => new {propTypeName}(), visited)) changed = true;",
-                PropertyTypeCategory.Value             /**/ => $"if (!Equals(this.{p.PropName}, source.{p.PropName})) {{ this.{p.PropName} = source.{p.PropName}; changed = true; }}",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"if (!DeepComparer.SequenceEqual(this.{p.PropName}, source.{p.PropName})) {{ this.{p.PropName} = DeepComparer.CopyItems(source.{p.PropName}); changed = true; }}",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"if (!DeepComparer.SequenceEqual(this.{p.PropName}, source.{p.PropName})) {{ this.{p.PropName} = [.. source.{p.PropName}]; changed = true; }}",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"if (DeepComparer.PatchReferenceItems(this.{p.PropName}, source.{p.PropName}, static () => new(), visited)) changed = true;",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"if (DeepComparer.PatchValueItems(this.{p.PropName}, source.{p.PropName})) changed = true;",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"if (this.{p.PropName}.DeepPatch(source.{p.PropName}, visited)) changed = true;",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"if (DeepComparer.PatchReference(this.{p.PropName}, source.{p.PropName}, val => this.{p.PropName} = val, static () => new {propTypeName}(), visited)) changed = true;",
+                (PropertyTypeCategory.Value, _)             /**/ => $"if (!Equals(this.{p.PropName}, source.{p.PropName})) {{ this.{p.PropName} = source.{p.PropName}; changed = true; }}",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }
