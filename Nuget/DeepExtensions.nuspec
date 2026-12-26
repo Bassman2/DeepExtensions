@@ -23,6 +23,7 @@
   
   <files>
     <file src="..\Generators\DeepExtensions.SourceGenerators\bin\Release\netstandard2.0\DeepExtensions.SourceGenerators.dll" target="analyzers\dotnet\cs" />
+	<file src="..\Generators\DeepExtensions.CodeFixes\bin\Release\netstandard2.0\DeepExtensions.CodeFixes.dll" target="analyzers\dotnet\cs" />
 	<file src="..\DeepExtensions\bin\Release\netstandard2.0\DeepExtensions.dll" target="lib\netstandard2.0" />
     <file src="..\README.md" target="docs\" />
     <file src="..\LICENSE*" target="content" />

@@ -10,7 +10,8 @@
   <ItemGroup>
 	<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
 	<ProjectReference Include="..\..\Generators\DeepExtensions.SourceGenerators\DeepExtensions.SourceGenerators.csproj" />
-	<ProjectReference Include="..\..\DeepExtensions\DeepExtensions.csproj" />
+    <ProjectReference Include="..\..\Generators\DeepExtensions.CodeFixes\DeepExtensions.CodeFixes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\DeepExtensions\DeepExtensions.csproj" />
   </ItemGroup>
 
 </Project>

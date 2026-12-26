@@ -29,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\DeepExtensions\DeepExtensions.csproj" />
     <ProjectReference Include="..\..\Generators\DeepExtensions.SourceGenerators\DeepExtensions.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	<ProjectReference Include="..\..\Generators\DeepExtensions.CodeFixes\DeepExtensions.CodeFixes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" /> 
   </ItemGroup>
 
   <ItemGroup>
