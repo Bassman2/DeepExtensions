@@ -44,7 +44,15 @@ public partial class DeepExtensionsGenerator : IIncrementalGenerator
 
         foreach (var cl in classCollection)
         {
-            CreateDeepClassFile(context, featureDispatcher, cl.Key, cl.Value.FeatureTypes);
+            if (!featureDispatcher.CheckForErrorsAndWarnings(cl.Key, cl.Value, cl.Value.FeatureTypes))
+            {
+                continue;
+            }
+
+            if ((cl.Value.FeatureTypes & DeepFeatureTypes.GlobalClass) != 0)
+            {
+                CreateDeepClassFile(context, featureDispatcher, cl.Key, cl.Value.FeatureTypes);
+            }
         }
     }
 

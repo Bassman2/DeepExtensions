@@ -46,9 +46,9 @@ internal sealed class DeepFeatureDispatcher
     public void CollectClasses(List<INamedTypeSymbol> allClasses, Dictionary<INamedTypeSymbol, ClassData> classCollection)
          => allFeatures.ForEach(f => f.CollectClasses(allClasses, classCollection));
 
-    public void CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data, DeepFeatureTypes flag)
-        => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CheckForErrorsAndWarnings(cl, data));
-
+    public bool CheckForErrorsAndWarnings(INamedTypeSymbol cl, ClassData data, DeepFeatureTypes flag)
+        //=> allFeatures.Where(f => flag.HasFlag(f.FeatureType)).ToList().ForEach(f => f.CheckForErrorsAndWarnings(cl, data));
+        => allFeatures.Where(f => flag.HasFlag(f.FeatureType)).All(f => f.CheckForErrorsAndWarnings(cl, data));
 
     public void CreateUsings(StringBuilder sb, DeepFeatureTypes flag)
     {
