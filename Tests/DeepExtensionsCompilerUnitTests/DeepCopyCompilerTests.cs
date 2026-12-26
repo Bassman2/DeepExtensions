@@ -29,53 +29,30 @@ public sealed class DeepCopyCompilerTests
         """;
 
         // 2. Generator im Speicher ausführen
-        var (diagnostics, generatedTrees) = RunGenerator(source);
+        //var (diagnostics, generatedTrees) = RunGenerator(source);
 
-        //// 3. Moderne MSTest-Assertions nutzen
-        //var error = Assert.ContainsSingle(d => d.Id == "DEEPGEN0100", diagnostics);
+        var (diagnostics, generatedTrees, _) = GeneratorTestHelper.RunGenerator<DeepCopyAttribute>(source);
+
+        GeneratorTestHelper.AssertDiagnostic(diagnostics, expectedId: "DEEPGEN0100", expectedSeverity: DiagnosticSeverity.Error, expectedMessagePart: "InvalidCustomer", expectedLine: 5);
+
+        Assert.IsEmpty(generatedTrees);
+
+        ////// 3. Moderne MSTest-Assertions nutzen
+        ////var error = Assert.ContainsSingle(d => d.Id == "DEEPGEN0100", diagnostics);
+        ////Assert.AreEqual(DiagnosticSeverity.Error, error.Severity);
+
+        //// 3. MSTest-Assertions nutzen
+        //var error = diagnostics.SingleOrDefault(d => d.Id == "DEEPGEN0100");
+        //Assert.IsNotNull(error, "Expected diagnostic DEEPGEN0100 was not reported.");
         //Assert.AreEqual(DiagnosticSeverity.Error, error.Severity);
 
-        // 3. MSTest-Assertions nutzen
-        var error = diagnostics.SingleOrDefault(d => d.Id == "DEEPGEN0100");
-        Assert.IsNotNull(error, "Expected diagnostic DEEPGEN0100 was not reported.");
-        Assert.AreEqual(DiagnosticSeverity.Error, error.Severity);
 
+        //// Fehlermeldung und Position prüfen
+        //StringAssert.Contains(error.GetMessage(), "InvalidCustomer");
+        //Assert.AreEqual(5, error.Location.GetLineSpan().StartLinePosition.Line); // 0-basiert -> Zeile 6
 
-        // Fehlermeldung und Position prüfen
-        StringAssert.Contains(error.GetMessage(), "InvalidCustomer");
-        Assert.AreEqual(5, error.Location.GetLineSpan().StartLinePosition.Line); // 0-basiert -> Zeile 6
-
-        // Sicherstellen, dass kein Code generiert wurde
-        Assert.AreEqual(0, generatedTrees.Length);
-    }
-
-    private static (ImmutableArray<Diagnostic> Diagnostics, ImmutableArray<SyntaxTree> GeneratedTrees) RunGenerator(string source)
-    {
-        var syntaxTree = CSharpSyntaxTree.ParseText(source);
-
-        var references = AppDomain.CurrentDomain.GetAssemblies()
-            .Where(a => !a.IsDynamic && !string.IsNullOrWhiteSpace(a.Location))
-            .Select(a => MetadataReference.CreateFromFile(a.Location))
-            .Cast<MetadataReference>()
-            .Append(MetadataReference.CreateFromFile(typeof(DeepCopyAttribute).Assembly.Location))
-            .Distinct();
-
-        var compilation = CSharpCompilation.Create(
-            assemblyName: "TestAssembly",
-            syntaxTrees: [syntaxTree],
-            references: references,
-            options: new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
-
-        var generator = new DeepExtensionsGenerator();
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
-
-        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out var diagnostics);
-
-        var generatedTrees = driver.GetRunResult().GeneratedTrees;
-
-        return (diagnostics, generatedTrees);
+        //// Sicherstellen, dass kein Code generiert wurde
+        //Assert.AreEqual(0, generatedTrees.Length);
     }
 
     //private static (ImmutableArray<Diagnostic> Diagnostics, ImmutableArray<SyntaxTree> GeneratedTrees) RunGenerator(string source)
@@ -86,20 +63,23 @@ public sealed class DeepCopyCompilerTests
     //        .Where(a => !a.IsDynamic && !string.IsNullOrWhiteSpace(a.Location))
     //        .Select(a => MetadataReference.CreateFromFile(a.Location))
     //        .Cast<MetadataReference>()
-    //        .Append(MetadataReference.CreateFromFile(typeof(DeepCopyAttribute).Assembly.Location));
+    //        .Append(MetadataReference.CreateFromFile(typeof(DeepCopyAttribute).Assembly.Location))
+    //        .Distinct();
 
     //    var compilation = CSharpCompilation.Create(
     //        assemblyName: "TestAssembly",
     //        syntaxTrees: [syntaxTree],
     //        references: references,
-    //        options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    //        options: new CSharpCompilationOptions(
+    //            OutputKind.DynamicallyLinkedLibrary,
+    //            nullableContextOptions: NullableContextOptions.Enable));
 
-    //    var generator = new DeepExtensionsGenerator(); // Dein IIncrementalGenerator
+    //    var generator = new DeepExtensionsGenerator();
     //    GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
 
-    //    driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var diagnostics);
+    //    driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out var diagnostics);
 
-    //    var generatedTrees = outputCompilation.SyntaxTrees.Skip(1).ToImmutableArray();
+    //    var generatedTrees = driver.GetRunResult().GeneratedTrees;
 
     //    return (diagnostics, generatedTrees);
     //}

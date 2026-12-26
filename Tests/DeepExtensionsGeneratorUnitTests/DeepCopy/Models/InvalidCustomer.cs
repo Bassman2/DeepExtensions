@@ -1,9 +1,9 @@
-﻿using DeepExtensions;
+﻿//using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepCopy.Models;
+//namespace DeepExtensionsGeneratorUnitTests.DeepCopy.Models;
 
-[DeepCopy]
-public class InvalidCustomer
-{
-    public string? Name { get; set; }
-}
+//[DeepCopy]
+//public class InvalidCustomer
+//{
+//    public string? Name { get; set; }
+//}
