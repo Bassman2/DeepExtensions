@@ -187,8 +187,4 @@ public sealed class DeepDiffTests
         // Assert
         Assert.HasCount(4, diffs);
     }
-
-    [TestMethod]
-   
 }
-

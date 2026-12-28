@@ -15,9 +15,9 @@ public partial class DiffBaseModel
 
     public DiffLeafModel[] BaseLeaveArray { get; set; } = [];
 
-    [DeepCopyIgnore]
+    [DeepDiffIgnore]
     public string BaseNameX { get; set; } = ""; 
 
-    [DeepCopyIgnore]
+    [DeepDiffIgnore]
     public double BaseValueX { get; set; }
 }

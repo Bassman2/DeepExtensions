@@ -32,8 +32,4 @@
 	<ProjectReference Include="..\..\Generators\DeepExtensions.CodeFixes\DeepExtensions.CodeFixes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" /> 
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="DeepReset\" />
-  </ItemGroup>
-
 </Project>
