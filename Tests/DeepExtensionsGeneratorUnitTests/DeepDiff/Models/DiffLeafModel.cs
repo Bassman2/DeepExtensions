@@ -7,9 +7,9 @@ public partial class DiffLeafModel
     public string Name { get; set; } = "";
     public double Value { get; set; }
 
-    [DeepCopyIgnore]
+    [DeepDiffIgnore]
     public string NameX { get; set; } = "";
 
-    [DeepCopyIgnore]
+    [DeepDiffIgnore]
     public double ValueX { get; set; }
 }
