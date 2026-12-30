@@ -31,15 +31,25 @@ internal class DeepResetFeature : DeepFeatureBase
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
-        using var _ = new Region(sb, FeatureName);
-        sb.Append(
-            $$"""
-            public{{(hasLocalBaseClass ? " new" : "")}} void DeepReset()
-            {
-                DeepReset(new HashSet<object>(ReferenceEqualityComparer.Instance));
-            }
+        var modifier = hasLocalBaseClass ? " override" : (cl.IsSealed ? "" : " virtual");
 
-            public{{(hasLocalBaseClass ? " new" : "")}} void DeepReset(HashSet<object>? visited)
+        using var _ = new Region(sb, FeatureName);
+
+        // only if it has no base class
+        if (!hasLocalBaseClass)
+        {
+            sb.AppendLine(
+                """
+                    public void DeepReset()
+                    {
+                        DeepReset(new HashSet<object>(ReferenceEqualityComparer.Instance));
+                    }
+
+                """);
+        }
+        sb.AppendLine(
+            $$"""
+            public{{modifier}} void DeepReset(HashSet<object>? visited)
             {
                 if (visited is not null && !visited.Add(this))
                 {
@@ -48,10 +58,9 @@ internal class DeepResetFeature : DeepFeatureBase
                 DeepResetInternal(visited);
             }
 
-            protected void DeepResetInternal(HashSet<object>? visited)
+            protected{{modifier}} void DeepResetInternal(HashSet<object>? visited)
             {
-
-        """);
+            """);
 
         if (hasLocalBaseClass)
         {
@@ -62,23 +71,27 @@ internal class DeepResetFeature : DeepFeatureBase
         {
             sb.Append("        ");
 
-            // 1. Prüfen, ob [DeepResetProperty(...)] vorhanden ist
-            if (TryGetDeepResetOverride(p.Prop, out var resetExpression))
+            // check if [DeepResetProperty(...)] is available
+            if (TryGetDeepResetOverride(p.Prop, deepResetPropertyAttribute, out var resetExpression))
             {
                 sb.AppendLine($"this.{p.PropName} = {resetExpression};");
                 continue;
             }
 
-            // 2. Standard-Reset je nach PropertyTypeCategory
+            // default reset depending on PropertyTypeCategory
             sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"this.{p.PropName} = [];",
-                (PropertyTypeCategory.ValueArray, _)        /**/ => $"this.{p.PropName} = [];",
-                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"this.{p.PropName}?.Clear();",
-                (PropertyTypeCategory.ValueList, _)         /**/ => $"this.{p.PropName}?.Clear();",
-                (PropertyTypeCategory.Reference, false)     /**/ => $"this.{p.PropName}.DeepReset(visited);",
-                (PropertyTypeCategory.Reference, true)      /**/ => $"this.{p.PropName}?.DeepReset(visited);",
-                (PropertyTypeCategory.Value, _)             /**/ => $"this.{p.PropName} = default!;",
+                (PropertyTypeCategory.Value, false)         /**/ => $"this.{p.PropName} = default!;",
+                (PropertyTypeCategory.Value, true)          /**/ => $"this.{p.PropName} = null;",
+                (PropertyTypeCategory.Reference, _)      /**/ => $"this.{p.PropName}?.DeepReset(visited);",
+                (PropertyTypeCategory.ValueArray, false)    /**/ => $"this.{p.PropName} = [];",
+                (PropertyTypeCategory.ValueArray, true)     /**/ => $"this.{p.PropName} = null;",
+                (PropertyTypeCategory.ReferenceArray, false)/**/ => $"this.{p.PropName} = [];",
+                (PropertyTypeCategory.ReferenceArray, true) /**/ => $"this.{p.PropName} = null;",
+                (PropertyTypeCategory.ValueList, false)     /**/ => $"this.{p.PropName}?.Clear();",
+                (PropertyTypeCategory.ValueList, true)      /**/ => $"this.{p.PropName} = null;",
+                (PropertyTypeCategory.ReferenceList, false) /**/ => $"this.{p.PropName}?.Clear();",
+                (PropertyTypeCategory.ReferenceList, true)  /**/ => $"this.{p.PropName} = null;",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }
@@ -86,32 +99,28 @@ internal class DeepResetFeature : DeepFeatureBase
         sb.AppendLine("    }");
     }
 
-    #region Privatre Methods
+    #region Private Methods
 
-    private bool TryGetDeepResetOverride(IPropertySymbol propSymbol, out string expression)
+    private static bool TryGetDeepResetOverride(IPropertySymbol prop, INamedTypeSymbol? deepResetPropertyAttribute, out string resetExpression)
     {
-        expression = string.Empty;
-
-        var attr = propSymbol.GetAttributes()
-            .FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, deepResetPropertyAttribute));
+        var attr = prop.GetAttributes().FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, deepResetPropertyAttribute));
 
         if (attr is null || attr.ConstructorArguments.Length == 0)
-            return false;
-
-        var arg = attr.ConstructorArguments[0];
-
-        // Sonderfall decimal: C#-Attribute erlauben nur double/int/float/long als Konstante
-        if (propSymbol.Type.SpecialType == SpecialType.System_Decimal && arg.Value is double or int or long or float)
         {
-            expression = $"{Convert.ToString(arg.Value, System.Globalization.CultureInfo.InvariantCulture)}m";
-            return true;
+            resetExpression = string.Empty;
+            return false;
         }
 
-        // Wandelt das Konstruktor-Argument direkt in gültigen C#-Code um (z.B. "\"abc\"", "42", "true", "null", "(MyEnum)1")
-        expression = arg.ToCSharpString();
+        resetExpression = Format(attr.ConstructorArguments[0]);
         return true;
     }
 
-    #endregion
+    private static string Format(TypedConstant c) => c switch
+    {
+        { IsNull: true } => "null",
+        { Kind: TypedConstantKind.Array } => $"[{string.Join(", ", c.Values.Select(Format))}]",
+        _ => c.ToCSharpString()
+    };
 
+    #endregion
 }
