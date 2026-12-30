@@ -13,10 +13,13 @@
   </Folder>
   <Folder Name="/Generators/">
     <Project Path="DeepExtensions/DeepExtensions.csproj" Id="7ad5fada-2ef1-4547-8cdd-6ba381033eab" />
+    <Project Path="Generators/DeepExtensions.CodeFixes/DeepExtensions.CodeFixes.csproj" Id="4316f7e2-e87e-4372-aa57-10fee4fd966c" />
     <Project Path="Generators/DeepExtensions.SourceGenerators/DeepExtensions.SourceGenerators.csproj" />
   </Folder>
   <Folder Name="/Tests/">
-    <Project Path="Tests/DeepExtensionsGeneratorUnitTests/DeepExtensionsGeneratorUnitTests.csproj" />
-    <Project Path="Tests/NugetTest/NugetTest.csproj" Id="eadb532d-97fc-48a7-87e9-ec068d76cfd1" />
+    <Project Path="Tests/CompilerTests/CompilerTests.csproj" Id="ecb168fc-2d98-4579-bd6e-8eea4417aa0c" />
+    <Project Path="Tests/GeneratorNoNullableTests/GeneratorNoNullableTests.csproj" Id="1e014fdc-9797-4e16-992c-b1e3861b996d" />
+    <Project Path="Tests/GeneratorTests/GeneratorTests.csproj" />
+    <Project Path="Tests/NugetTests/NugetTests.csproj" Id="eadb532d-97fc-48a7-87e9-ec068d76cfd1" />
   </Folder>
 </Solution>
