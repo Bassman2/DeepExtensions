@@ -1,186 +1,246 @@
-﻿using DeepExtensionsGeneratorUnitTests.DeepReset.Models;
+﻿using GeneratorTests.DeepReset.Models;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepReset;
+namespace GeneratorTests.DeepReset;
 
 [TestClass]
 public class DeepResetTests
 {
-    private static ResetMainModel CreatePopulatedModel()
-    {
-        return new ResetMainModel
-        {
-            // BaseModel properties
-            BaseName = "ModifiedBase",
-            BaseValue = 10.5,
-            BaseLeaf = new ResetLeafModel { Name = "BaseLeaf", Value = 1.1, NameX = "KeepBaseLeafX", ValueX = 99.0 },
-            BaseLeafNull = new ResetLeafModel { Name = "BaseLeafNull", Value = 2.2 },
-            BaseLeaveList = [new ResetLeafModel { Name = "BaseList1", Value = 3.3 }],
-            BaseLeaveArray = [new ResetLeafModel { Name = "BaseArray1", Value = 4.4 }],
-            BaseNameX = "KeepBaseNameX",
-            BaseValueX = 100.0,
-
-            // MainModel primitive & nullable properties
-            Name = "ModifiedMain",
-            NullableName = "ModifiedNullableMain",
-            Value = 42.0,
-            NullableValue = 84.0,
-
-            // Nested objects
-            Leaf = new ResetLeafModel { Name = "Leaf1", Value = 5.5, NameX = "KeepLeafX", ValueX = 88.0 },
-            NullableLeaf = new ResetLeafModel { Name = "NullableLeaf1", Value = 6.6 },
-
-            // Arrays
-            LeaveArray = [new ResetLeafModel { Name = "Arr1", Value = 7.7 }],
-            LeaveNullableArray = [new ResetLeafModel { Name = "NullArr1", Value = 8.8 }],
-            NullableLeaveArray = [null, new ResetLeafModel { Name = "ArrNullItem", Value = 9.9 }],
-            NullableLeaveNullableArray = [new ResetLeafModel { Name = "NullNullArr", Value = 10.1 }],
-
-            // Lists
-            LeaveList = [new ResetLeafModel { Name = "List1", Value = 11.1 }],
-            LeaveNullableList = [new ResetLeafModel { Name = "NullList1", Value = 12.2 }],
-            NullableLeaveList = [new ResetLeafModel { Name = "ListNullItem", Value = 13.3 }, null],
-            NullableLeaveNullableList = [null, new ResetLeafModel { Name = "NullNullList", Value = 14.4 }],
-
-            // Ignored properties
-            NameX = "KeepMainNameX",
-            ValueX = 999.9,
-
-            // Custom default value properties
-            DefaultName = "OverriddenDefaultName",
-            DefaultValue = 123.45
-        };
-    }
-
     [TestMethod]
-    public void DeepReset_PrimitivesAndNullables_ResetsToDefaultValues()
+    public void DeepReset_ResetsAllPropertiesAndRespectsNullabilityAndAttributes()
     {
         // Arrange
-        var model = CreatePopulatedModel();
+        var model = new ResetMainModel
+        {
+            // Base properties
+            BaseName = "ModifiedBase",
+            BaseValue = 42.5,
+            BaseNameX = "KeepBaseName",
+            BaseValueX = 99.9,
+            BaseLeaf = new ResetLeafModel
+            {
+                Name = "ModifiedBaseLeaf",
+                Value = 11.1,
+                NameX = "KeepBaseLeafName",
+                ValueX = 22.2
+            },
+            BaseLeafNull = new ResetLeafModel
+            {
+                Name = "ModifiedBaseLeafNull",
+                Value = 33.3,
+                NameX = "KeepBaseLeafNullName",
+                ValueX = 44.4
+            },
+            BaseLeaveList = [new ResetLeafModel { Name = "BaseListItem" }],
+            BaseLeaveArray = [new ResetLeafModel { Name = "BaseArrItem" }],
+
+            // Main Value properties
+            Name = "ModifiedMain",
+            NullableName = "ModifiedNullableMain",
+            Value = 123.45,
+            NullableValue = 67.89,
+
+            // Main Value Arrays
+            ValueArray = [1.0, 2.0],
+            ValueNullableArray = [3.0, 4.0],
+            NullableValueArray = [5.0, null],
+            NullableValueNullableArray = [6.0, null],
+
+            // Main Value Lists
+            ValueList = [10.0, 20.0],
+            ValueNullableList = [30.0, 40.0],
+            NullableValueList = [50.0, null],
+            NullableValueNullableList = [60.0, null],
+
+            // Main Reference properties
+            Leaf = new ResetLeafModel
+            {
+                Name = "ModifiedLeaf",
+                Value = 55.5,
+                NameX = "KeepLeafName",
+                ValueX = 66.6
+            },
+            NullableLeaf = new ResetLeafModel
+            {
+                Name = "ModifiedNullableLeaf",
+                Value = 77.7,
+                NameX = "KeepNullableLeafName",
+                ValueX = 88.8
+            },
+
+            // Main Reference Arrays
+            LeaveArray = [new ResetLeafModel { Name = "Arr1" }],
+            LeaveNullableArray = [new ResetLeafModel { Name = "Arr2" }],
+            NullableLeaveArray = [new ResetLeafModel { Name = "Arr3" }, null],
+            NullableLeaveNullableArray = [new ResetLeafModel { Name = "Arr4" }, null],
+
+            // Main Reference Lists
+            LeaveList = [new ResetLeafModel { Name = "List1" }],
+            LeaveNullableList = [new ResetLeafModel { Name = "List2" }],
+            NullableLeaveList = [new ResetLeafModel { Name = "List3" }, null],
+            NullableLeaveNullableList = [new ResetLeafModel { Name = "List4" }, null],
+
+            // Ignored properties
+            NameX = "KeepMainName",
+            ValueX = 77.7,
+
+            // Custom [DeepResetProperty] overrides
+            DefaultName = "OverriddenName",
+            DefaultValue = 1.23,
+            DefaultValueArray = [9.9, 8.8]
+        };
+
+        var originalBaseLeafRef = model.BaseLeaf;
+        var originalBaseLeafNullRef = model.BaseLeafNull;
+        var originalLeafRef = model.Leaf;
+        var originalNullableLeafRef = model.NullableLeaf;
 
         // Act
         model.DeepReset();
 
-        // Assert - MainModel primitives
-        Assert.AreEqual("", model.Name);
+        // Assert - Base class values & collections
+        Assert.IsNull(model.BaseName);
+        Assert.AreEqual(0.0, model.BaseValue);
+        Assert.AreEqual("KeepBaseName", model.BaseNameX);
+        Assert.AreEqual(99.9, model.BaseValueX);
+        Assert.IsEmpty(model.BaseLeaveList);
+        Assert.IsEmpty(model.BaseLeaveArray);
+
+        // Assert - Base nested references (stay same instance, inner values reset)
+        Assert.AreSame(originalBaseLeafRef, model.BaseLeaf);
+        Assert.IsNull(model.BaseLeaf.Name);
+        Assert.AreEqual(0.0, model.BaseLeaf.Value);
+        Assert.AreEqual("KeepBaseLeafName", model.BaseLeaf.NameX);
+        Assert.AreEqual(22.2, model.BaseLeaf.ValueX);
+
+        Assert.AreSame(originalBaseLeafNullRef, model.BaseLeafNull);
+        Assert.IsNull(model.BaseLeafNull!.Name);
+        Assert.AreEqual(0.0, model.BaseLeafNull.Value);
+        Assert.AreEqual("KeepBaseLeafNullName", model.BaseLeafNull.NameX);
+        Assert.AreEqual(44.4, model.BaseLeafNull.ValueX);
+
+        // Assert - Main Value properties
+        Assert.IsNull(model.Name);
         Assert.IsNull(model.NullableName);
         Assert.AreEqual(0.0, model.Value);
         Assert.IsNull(model.NullableValue);
 
-        // Assert - BaseModel primitives
-        Assert.AreEqual("", model.BaseName);
-        Assert.AreEqual(0.0, model.BaseValue);
-    }
+        // Assert - Main Value Arrays (non-nullable => [], nullable => null)
+        Assert.IsEmpty(model.ValueArray);
+        Assert.IsNull(model.ValueNullableArray);
+        Assert.IsEmpty(model.NullableValueArray);
+        Assert.IsNull(model.NullableValueNullableArray);
 
-    [TestMethod]
-    public void DeepReset_CustomResetProperties_ResetsToConfiguredAttributeValues()
-    {
-        // Arrange
-        var model = CreatePopulatedModel();
+        // Assert - Main Value Lists (non-nullable => Clear(), nullable => null)
+        Assert.IsEmpty(model.ValueList);
+        Assert.IsNull(model.ValueNullableList);
+        Assert.IsEmpty(model.NullableValueList);
+        Assert.IsNull(model.NullableValueNullableList);
 
-        // Act
-        model.DeepReset();
+        // Assert - Main Reference properties (?.DeepReset)
+        Assert.AreSame(originalLeafRef, model.Leaf);
+        Assert.IsNull(model.Leaf.Name);
+        Assert.AreEqual(0.0, model.Leaf.Value);
+        Assert.AreEqual("KeepLeafName", model.Leaf.NameX);
+        Assert.AreEqual(66.6, model.Leaf.ValueX);
 
-        // Assert - Verify [DeepResetProperty] values are applied
+        Assert.AreSame(originalNullableLeafRef, model.NullableLeaf);
+        Assert.IsNull(model.NullableLeaf!.Name);
+        Assert.AreEqual(0.0, model.NullableLeaf.Value);
+        Assert.AreEqual("KeepNullableLeafName", model.NullableLeaf.NameX);
+        Assert.AreEqual(88.8, model.NullableLeaf.ValueX);
+
+        // Assert - Main Reference Arrays (non-nullable => [], nullable => null)
+        Assert.IsEmpty(model.LeaveArray);
+        Assert.IsNull(model.LeaveNullableArray);
+        Assert.IsEmpty(model.NullableLeaveArray);
+        Assert.IsNull(model.NullableLeaveNullableArray);
+
+        // Assert - Main Reference Lists (non-nullable => Clear(), nullable => null)
+        Assert.IsEmpty(model.LeaveList);
+        Assert.IsNull(model.LeaveNullableList);
+        Assert.IsEmpty(model.NullableLeaveList);
+        Assert.IsNull(model.NullableLeaveNullableList);
+
+        // Assert - Ignored properties remain untouched
+        Assert.AreEqual("KeepMainName", model.NameX);
+        Assert.AreEqual(77.7, model.ValueX);
+
+        // Assert - [DeepResetProperty] overrides
         Assert.AreEqual("Default", model.DefaultName);
         Assert.AreEqual(9.9, model.DefaultValue);
+        CollectionAssert.AreEqual(new[] { 4.6, 1.3, 4.7 }, model.DefaultValueArray);
     }
 
     [TestMethod]
-    public void DeepReset_IgnoredProperties_RetainsOriginalValues()
+    public void DeepReset_WhenNullableReferencesAreNull_DoesNotThrow()
     {
         // Arrange
-        var model = CreatePopulatedModel();
+        var model = new ResetMainModel
+        {
+            BaseLeafNull = null,
+            NullableName = null,
+            NullableValue = null,
+            ValueNullableArray = null,
+            NullableValueNullableArray = null,
+            ValueNullableList = null,
+            NullableValueNullableList = null,
+            NullableLeaf = null,
+            LeaveNullableArray = null,
+            NullableLeaveNullableArray = null,
+            LeaveNullableList = null,
+            NullableLeaveNullableList = null,
+            DefaultValueArray = null
+        };
 
         // Act
         model.DeepReset();
 
-        // Assert - Verify [DeepResetIgnore] properties on MainModel
-        Assert.AreEqual("KeepMainNameX", model.NameX);
-        Assert.AreEqual(999.9, model.ValueX);
-
-        // Assert - Verify [DeepResetIgnore] properties on BaseModel
-        Assert.AreEqual("KeepBaseNameX", model.BaseNameX);
-        Assert.AreEqual(100.0, model.BaseValueX);
-
-        // Assert - Verify [DeepResetIgnore] properties on nested Leaf objects
-        Assert.AreEqual("KeepLeafX", model.Leaf.NameX);
-        Assert.AreEqual(88.0, model.Leaf.ValueX);
-        Assert.AreEqual("KeepBaseLeafX", model.BaseLeaf.NameX);
-        Assert.AreEqual(99.0, model.BaseLeaf.ValueX);
-    }
-
-    [TestMethod]
-    public void DeepReset_NestedLeafObjects_ResetsPropertiesAndNullables()
-    {
-        // Arrange
-        var model = CreatePopulatedModel();
-
-        // Act
-        model.DeepReset();
-
-        // Assert - Non-nullable nested objects are recursively reset
-        Assert.IsNotNull(model.Leaf);
-        Assert.AreEqual("", model.Leaf.Name);
-        Assert.AreEqual(0.0, model.Leaf.Value);
-
-        Assert.IsNotNull(model.BaseLeaf);
-        Assert.AreEqual("", model.BaseLeaf.Name);
-        Assert.AreEqual(0.0, model.BaseLeaf.Value);
-
-        // Assert - Nullable nested objects are reset to null
-        Assert.IsNull(model.NullableLeaf);
+        // Assert
         Assert.IsNull(model.BaseLeafNull);
-    }
-
-    [TestMethod]
-    public void DeepReset_Arrays_ResetsOrClearsAccordingToNullability()
-    {
-        // Arrange
-        var model = CreatePopulatedModel();
-
-        // Act
-        model.DeepReset();
-
-        // Assert - Non-nullable arrays are reset to empty arrays
-        Assert.IsNotNull(model.LeaveArray);
-        Assert.IsEmpty(model.LeaveArray);
-
-        Assert.IsNotNull(model.NullableLeaveArray);
-        Assert.IsEmpty(model.NullableLeaveArray);
-
-        Assert.IsNotNull(model.BaseLeaveArray);
-        Assert.IsEmpty(model.BaseLeaveArray);
-
-        // Assert - Nullable arrays are reset to null (or empty depending on initializer behavior)
-        // Adjust if your generator resets initialized nullable properties to their initializer instead of null
+        Assert.IsNull(model.NullableLeaf);
+        Assert.IsNull(model.ValueNullableArray);
+        Assert.IsNull(model.ValueNullableList);
         Assert.IsNull(model.LeaveNullableArray);
-        Assert.IsNotNull(model.NullableLeaveNullableArray);
-        Assert.IsEmpty(model.NullableLeaveNullableArray);
+        Assert.IsNull(model.LeaveNullableList);
+        Assert.AreSequenceEqual(new[] { 4.6, 1.3, 4.7 }, model.DefaultValueArray);
     }
 
     [TestMethod]
-    public void DeepReset_Lists_ResetsOrClearsAccordingToNullability()
+    public void DeepReset_CalledViaBaseClassReference_ResetsDerivedPropertiesPolymorphically()
     {
         // Arrange
-        var model = CreatePopulatedModel();
+        var derived = new ResetMainModel
+        {
+            BaseName = "BaseModified",
+            Name = "DerivedModified",
+            NullableValue = 99.9,
+            DefaultValue = 12.34
+        };
+        ResetBaseModel baseRef = derived;
 
         // Act
+        baseRef.DeepReset();
+
+        // Assert
+        Assert.IsNull(derived.BaseName);
+        Assert.IsNull(derived.Name);
+        Assert.IsNull(derived.NullableValue);
+        Assert.AreEqual(9.9, derived.DefaultValue);
+    }
+
+    [TestMethod]
+    public void DeepReset_CreatesFreshArrayInstanceForDefaultValueArray()
+    {
+        // Arrange
+        var model = new ResetMainModel();
         model.DeepReset();
 
-        // Assert - Non-nullable lists are cleared/empty
-        Assert.IsNotNull(model.LeaveList);
-        Assert.IsEmpty(model.LeaveList);
+        // Act
+        model.DefaultValueArray![0] = 999.9;
+        model.DeepReset();
 
-        Assert.IsNotNull(model.NullableLeaveList);
-        Assert.IsEmpty(model.NullableLeaveList);
-
-        Assert.IsNotNull(model.BaseLeaveList);
-        Assert.IsEmpty(model.BaseLeaveList);
-
-        // Assert - Initialized nullable list vs uninitialized nullable list
-        Assert.IsNotNull(model.LeaveNullableList);
-        Assert.IsEmpty(model.LeaveNullableList);
-        Assert.IsNull(model.NullableLeaveNullableList);
+        // Assert
+        Assert.AreSequenceEqual(new[] { 4.6, 1.3, 4.7 }, model.DefaultValueArray);
     }
 }

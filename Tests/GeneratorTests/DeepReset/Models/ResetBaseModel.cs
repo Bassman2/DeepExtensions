@@ -1,6 +1,6 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepReset.Models;
+namespace GeneratorTests.DeepReset.Models;
 
 public partial class ResetBaseModel
 {
