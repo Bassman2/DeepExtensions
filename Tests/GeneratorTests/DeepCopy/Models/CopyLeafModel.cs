@@ -1,6 +1,6 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepCopy.Models;
+namespace GeneratorTests.DeepCopy.Models;
 
 public partial class CopyLeafModel
 {

@@ -35,28 +35,31 @@ public partial class ResetMainModel : ResetBaseModel
 
     public ResetLeafModel? NullableLeaf { get; set; } = null;
 
-    public ResetLeafModel[] LeaveArray { get; set; } = [];
+    public ResetLeafModel[] LeafArray { get; set; } = [];
 
-    public ResetLeafModel[]? LeaveNullableArray { get; set; } 
+    public ResetLeafModel[]? LeafNullableArray { get; set; } 
 
-    public ResetLeafModel?[] NullableLeaveArray { get; set; } = [];
+    public ResetLeafModel?[] NullableLeafArray { get; set; } = [];
 
-    public ResetLeafModel?[]? NullableLeaveNullableArray { get; set; } = [];
+    public ResetLeafModel?[]? NullableLeafNullableArray { get; set; } = [];
 
-    public List<ResetLeafModel> LeaveList { get; set; } = [];
+    public List<ResetLeafModel> LeafList { get; set; } = [];
 
-    public List<ResetLeafModel>? LeaveNullableList { get; set; } = [];
+    public List<ResetLeafModel>? LeafNullableList { get; set; } = [];
 
-    public List<ResetLeafModel?> NullableLeaveList { get; set; } = [];
+    public List<ResetLeafModel?> NullableLeafList { get; set; } = [];
 
-    public List<ResetLeafModel?>? NullableLeaveNullableList { get; set; } 
+    public List<ResetLeafModel?>? NullableLeafNullableList { get; set; } 
 
+    // Ignore
 
     [DeepResetIgnore]
     public string NameX { get; set; } = "";
 
     [DeepResetIgnore]
     public double ValueX { get; set; }
+
+    // Property
 
     [DeepResetProperty("Default")]
     public string DefaultName { get; set; } = "";

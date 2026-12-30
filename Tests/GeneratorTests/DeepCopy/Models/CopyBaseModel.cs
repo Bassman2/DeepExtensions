@@ -1,6 +1,6 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepCopy.Models;
+namespace GeneratorTests.DeepCopy.Models;
 
 public partial class CopyBaseModel
 {
@@ -11,9 +11,9 @@ public partial class CopyBaseModel
 
     public CopyLeafModel? BaseLeafNull { get; set; } = null;
 
-    public List<CopyLeafModel> BaseLeaveList { get; set; } = [];
+    public List<CopyLeafModel> BaseLeafList { get; set; } = [];
 
-    public CopyLeafModel[] BaseLeaveArray { get; set; } = [];
+    public CopyLeafModel[] BaseLeafArray { get; set; } = [];
 
     [DeepCopyIgnore]
     public string BaseNameX { get; set; } = ""; 

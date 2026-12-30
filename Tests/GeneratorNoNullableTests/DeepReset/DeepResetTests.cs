@@ -23,8 +23,8 @@ public class DeepResetTests
                 NameX = "KeepBaseLeafName",
                 ValueX = 22.2
             },
-            BaseLeaveList = [new ResetLeafModel { Name = "Item1" }],
-            BaseLeaveArray = [new ResetLeafModel { Name = "Item2" }],
+            BaseLeafList = [new ResetLeafModel { Name = "Item1" }],
+            BaseLeafArray = [new ResetLeafModel { Name = "Item2" }],
 
             // Main Value & Collection properties
             Name = "ModifiedMain",
@@ -40,8 +40,8 @@ public class DeepResetTests
                 NameX = "KeepLeafName",
                 ValueX = 66.6
             },
-            LeaveArray = [new ResetLeafModel { Name = "ArrItem" }],
-            LeaveList = [new ResetLeafModel { Name = "ListItem" }],
+            LeafArray = [new ResetLeafModel { Name = "ArrItem" }],
+            LeafList = [new ResetLeafModel { Name = "ListItem" }],
 
             // Ignored properties
             NameX = "KeepMainName",
@@ -64,8 +64,8 @@ public class DeepResetTests
         Assert.AreEqual(0.0, model.BaseValue);
         Assert.AreEqual("KeepBaseName", model.BaseNameX);
         Assert.AreEqual(99.9, model.BaseValueX);
-        Assert.IsEmpty(model.BaseLeaveList);
-        Assert.IsEmpty(model.BaseLeaveArray);
+        Assert.IsEmpty(model.BaseLeafList);
+        Assert.IsEmpty(model.BaseLeafArray);
 
         // Assert - Base nested reference (stays same instance, inner values reset)
         Assert.AreSame(originalBaseLeafRef, model.BaseLeaf);
@@ -88,8 +88,8 @@ public class DeepResetTests
         Assert.AreEqual(66.6, model.Leaf.ValueX);
 
         // Assert - Main reference collections
-        Assert.IsEmpty(model.LeaveArray);
-        Assert.IsEmpty(model.LeaveList);
+        Assert.IsEmpty(model.LeafArray);
+        Assert.IsEmpty(model.LeafList);
 
         // Assert - Ignored properties remain untouched
         Assert.AreEqual("KeepMainName", model.NameX);
@@ -109,14 +109,14 @@ public class DeepResetTests
         {
             BaseName = null,
             BaseLeaf = null,
-            BaseLeaveList = null,
-            BaseLeaveArray = null,
+            BaseLeafList = null,
+            BaseLeafArray = null,
             Name = null,
             ValueArray = null,
             ValueList = null,
             Leaf = null,
-            LeaveArray = null,
-            LeaveList = null,
+            LeafArray = null,
+            LeafList = null,
             DefaultName = null,
             DefaultValueArray = null
         };
@@ -166,6 +166,6 @@ public class DeepResetTests
         model.DeepReset();
 
         // Assert
-        CollectionAssert.AreEqual(new[] { 4.6, 1.3, 4.7 }, model.DefaultValueArray);
+        Assert.AreSequenceEqual(new[] { 4.6, 1.3, 4.7 }, model.DefaultValueArray);
     }
 }
