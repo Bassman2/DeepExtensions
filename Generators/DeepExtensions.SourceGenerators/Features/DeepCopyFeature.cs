@@ -31,15 +31,17 @@ internal class DeepCopyFeature : DeepFeatureBase
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
+        var modifier = hasLocalBaseClass ? " override" : (cl.IsSealed ? "" : " virtual");
+
         using var _ = new Region(sb, FeatureName);
         sb.Append(
             $$"""
-                public{{(hasLocalBaseClass ? " new" : "")}} {{className}} DeepCopy()
+                public{{modifier}} {{className}} DeepCopy()
                 {
                     return DeepCopy(new Dictionary<object, object>(ReferenceEqualityComparer.Instance));
                 }
 
-                public{{(hasLocalBaseClass ? " new" : "")}} {{className}} DeepCopy(Dictionary<object, object>? visited)
+                public{{modifier}} {{className}} DeepCopy(Dictionary<object, object>? visited)
                 {
                     if (visited is not null && visited.TryGetValue(this, out var existing))
                     {
@@ -54,7 +56,7 @@ internal class DeepCopyFeature : DeepFeatureBase
                     return copy;
                 }
 
-                protected void DeepCopyTo({{className}} target, Dictionary<object, object> visited)
+                protected void DeepCopyTo({{className}} target, Dictionary<object, object>? visited)
                 {
 
             """);
@@ -69,13 +71,14 @@ internal class DeepCopyFeature : DeepFeatureBase
             sb.Append("        ");
             sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName});",
-                (PropertyTypeCategory.ValueArray, _)        /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
-                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"target.{p.PropName} = [.. DeepComparer.CopyItems(this.{p.PropName})];",
+                (PropertyTypeCategory.Value, _)             /**/ => $"target.{p.PropName} = this.{p.PropName};",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null : [.. this.{p.PropName}];",
                 (PropertyTypeCategory.ValueList, _)         /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
+
                 (PropertyTypeCategory.Reference, false)     /**/ => $"target.{p.PropName} = this.{p.PropName}.DeepCopy(visited);",
                 (PropertyTypeCategory.Reference, true)      /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
-                (PropertyTypeCategory.Value, _)             /**/ => $"target.{p.PropName} = this.{p.PropName};",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited);",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null : [.. DeepComparer.CopyItems(this.{p.PropName}, visited)];",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }
