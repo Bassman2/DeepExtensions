@@ -8,6 +8,6 @@ namespace DeepExtensions
 
         bool TryDeepDiff(T? other, out IReadOnlyList<DeepDiffEntry> diffs);
 
-        void DeepDiff(T? other, List<DeepDiffEntry> diffs, string prefix = "", HashSet<object>? visited = null);
+        void DeepDiff(T? other, List<DeepDiffEntry> diffs, string prefix = "", HashSet<ReferencePair>? visited = null);
     }
 }

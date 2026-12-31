@@ -1,6 +1,6 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepDiff.Models;
+namespace GeneratorTests.DeepDiff.Models;
 
 public partial class DiffBaseModel
 {
@@ -11,13 +11,13 @@ public partial class DiffBaseModel
 
     public DiffLeafModel? BaseLeafNull { get; set; } = null;
 
-    public List<DiffLeafModel> BaseLeaveList { get; set; } = [];
+    public List<DiffLeafModel> BaseLeafList { get; set; } = [];
 
-    public DiffLeafModel[] BaseLeaveArray { get; set; } = [];
+    public DiffLeafModel[] BaseLeafArray { get; set; } = [];
 
-    [DeepDiffIgnore]
+    [DeepDiffIgnore, DeepCopyIgnore]
     public string BaseNameX { get; set; } = ""; 
 
-    [DeepDiffIgnore]
+    [DeepDiffIgnore, DeepCopyIgnore]
     public double BaseValueX { get; set; }
 }

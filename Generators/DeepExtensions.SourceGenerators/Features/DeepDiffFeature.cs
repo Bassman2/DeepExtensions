@@ -31,40 +31,60 @@ internal class DeepDiffFeature : DeepFeatureBase
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
+        var modifier = cl.IsSealed ? "" : " virtual";
+
         using var _ = new Region(sb, FeatureName);
-        sb.Append(
+        sb.AppendLine(
             $$"""
             public IReadOnlyList<DeepDiffEntry> DeepDiff({{className}}? other)
             {
                 var diffs = new List<DeepDiffEntry>();
-                DeepDiff(other, diffs, string.Empty, new HashSet<object>(ReferenceEqualityComparer.Instance));
+                DeepDiff(other, diffs, string.Empty, new HashSet<ReferencePair>());
                 return diffs;
             }
 
             public bool TryDeepDiff({{className}}? other, out IReadOnlyList<DeepDiffEntry> diffs)
             {
                 var list = new List<DeepDiffEntry>();
-                DeepDiff(other, list, string.Empty, new HashSet<object>(ReferenceEqualityComparer.Instance));
+                DeepDiff(other, list, string.Empty, new HashSet<ReferencePair>());
                 diffs = list;
                 return list.Count > 0;
             }
 
-            public void DeepDiff({{className}}? other, List<DeepDiffEntry> diffs, string prefix = "", HashSet<object>? visited = null)
+            public void DeepDiff({{className}}? other, List<DeepDiffEntry> diffs, string prefix = "", HashSet<ReferencePair>? visited = null)
             {
                 if (ReferenceEquals(this, other)) return;
-                if (other is null)
+                if (other is null || other.GetType() != GetType())
                 {
-                    diffs.Add(new DeepDiffEntry(string.IsNullOrEmpty(prefix) ? "this" : prefix, this, null));
+                    diffs.Add(new DeepDiffEntry(string.IsNullOrEmpty(prefix) ? "this" : prefix, this, other));
                     return;
                 }
-                if (visited is not null && !visited.Add(this)) return;
+                if (visited is not null && !visited.Add(new ReferencePair(this, other))) return;
 
                 DeepDiffInternal(other, diffs, prefix, visited);
             }
+        """);
 
-            protected void DeepDiffInternal({{className}} other, List<DeepDiffEntry> diffs, string prefix, HashSet<object>? visited)
+        if (hasLocalBaseClass && cl.BaseType is not null)
+        {
+            var baseClassName = cl.BaseType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+            sb.AppendLine(
+                $$"""
+                protected override void DeepDiffInternal({{baseClassName}} other, List<DeepDiffEntry> diffs, string prefix, HashSet<ReferencePair>? visited)
+                {
+                    if (other is {{className}} typedOther)
+                    {
+                        DeepDiffInternal(typedOther, diffs, prefix, visited);
+                    }
+                }
+
+            """);
+        }
+
+        sb.AppendLine(
+            $$"""
+            protected{{modifier}} void DeepDiffInternal({{className}} other, List<DeepDiffEntry> diffs, string prefix, HashSet<ReferencePair>? visited)
             {
-
         """);
 
         if (hasLocalBaseClass)
@@ -79,13 +99,14 @@ internal class DeepDiffFeature : DeepFeatureBase
             sb.Append("        ");
             sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
-                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"DeepComparer.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
-                (PropertyTypeCategory.ValueArray, _)        /**/ => $"DeepComparer.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
-                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"DeepComparer.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
-                (PropertyTypeCategory.ValueList, _)         /**/ => $"DeepComparer.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
-                (PropertyTypeCategory.Reference, false)     /**/ => $"this.{p.PropName}.DeepDiff(other.{p.PropName}, diffs, {pathVar}, visited);",
-                (PropertyTypeCategory.Reference, true)      /**/ => $"DeepComparer.DiffReference(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
                 (PropertyTypeCategory.Value, _)             /**/ => $"if (!Equals(this.{p.PropName}, other.{p.PropName})) diffs.Add(new DeepDiffEntry({pathVar}, this.{p.PropName}, other.{p.PropName}));",
+                (PropertyTypeCategory.ValueArray, _)        /**/ => $"DeepDiffHelper.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
+                (PropertyTypeCategory.ValueList, _)         /**/ => $"DeepDiffHelper.DiffValueItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar});",
+
+                (PropertyTypeCategory.Reference, false)     /**/ => $"this.{p.PropName}.DeepDiff(other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.Reference, true)      /**/ => $"DeepDiffHelper.DiffReference(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"DeepDiffHelper.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
+                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"DeepDiffHelper.DiffReferenceItems(this.{p.PropName}, other.{p.PropName}, diffs, {pathVar}, visited);",
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

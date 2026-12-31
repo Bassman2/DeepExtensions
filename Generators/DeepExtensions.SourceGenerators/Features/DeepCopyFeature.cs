@@ -79,10 +79,10 @@ internal class DeepCopyFeature : DeepFeatureBase
 
                 (PropertyTypeCategory.Reference, false)     /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited)!;",
                 (PropertyTypeCategory.Reference, true)      /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
-                (PropertyTypeCategory.ReferenceArray, false)/**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited)!;",
-                (PropertyTypeCategory.ReferenceArray, true) /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited);",
-                (PropertyTypeCategory.ReferenceList, false) /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited)!;",
-                (PropertyTypeCategory.ReferenceList, true)  /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited);",
+                (PropertyTypeCategory.ReferenceArray, false)/**/ => $"target.{p.PropName} = DeepCopyHelper.CopyItems(this.{p.PropName}, visited)!;",
+                (PropertyTypeCategory.ReferenceArray, true) /**/ => $"target.{p.PropName} = DeepCopyHelper.CopyItems(this.{p.PropName}, visited);",
+                (PropertyTypeCategory.ReferenceList, false) /**/ => $"target.{p.PropName} = DeepCopyHelper.CopyItems(this.{p.PropName}, visited)!;",
+                (PropertyTypeCategory.ReferenceList, true)  /**/ => $"target.{p.PropName} = DeepCopyHelper.CopyItems(this.{p.PropName}, visited);",
 
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });

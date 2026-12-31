@@ -1,15 +1,15 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepDiff.Models;
+namespace GeneratorTests.DeepDiff.Models;
 
 public partial class DiffLeafModel
 {
     public string Name { get; set; } = "";
     public double Value { get; set; }
 
-    [DeepDiffIgnore]
+    [DeepDiffIgnore, DeepCopyIgnore]
     public string NameX { get; set; } = "";
 
-    [DeepDiffIgnore]
+    [DeepDiffIgnore, DeepCopyIgnore]
     public double ValueX { get; set; }
 }

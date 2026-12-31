@@ -88,8 +88,8 @@ internal class DeepEqualFeature : DeepFeatureBase
                 PropertyTypeCategory.ValueList      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : other.{p.PropName} is not null && {p.PropName}.SequenceEqual(other.{p.PropName})) &&",
                 
                 PropertyTypeCategory.Reference      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName}, visited)) &&",
-                PropertyTypeCategory.ReferenceArray /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}, visited) &&",
-                PropertyTypeCategory.ReferenceList  /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}, visited) &&",
+                PropertyTypeCategory.ReferenceArray /**/ => $"DeepEqualHelper.CompareItems({p.PropName}, other.{p.PropName}, visited) &&",
+                PropertyTypeCategory.ReferenceList  /**/ => $"DeepEqualHelper.CompareItems({p.PropName}, other.{p.PropName}, visited) &&",
                 
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });

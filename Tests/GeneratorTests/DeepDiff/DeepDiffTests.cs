@@ -1,190 +1,246 @@
-﻿using DeepExtensionsGeneratorUnitTests.DeepDiff.Models;
+﻿using GeneratorTests.DeepDiff.Models;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepDiff;
+namespace GeneratorTests.DeepDiff;
 
 [TestClass]
-public sealed class DeepDiffTests
+public class DeepDiffTests
 {
-    private static DiffMainModel CreateSampleModel()
+    private static DiffMainModel CreatePopulatedModel()
     {
         return new DiffMainModel
         {
-            // BaseModel Properties
+            // Base
             BaseName = "Base",
-            BaseValue = 10.5,
-            BaseLeaf = new DiffLeafModel { Name = "BaseLeaf", Value = 1.1, NameX = "IgnoreBase", ValueX = 99 },
-            BaseLeafNull = null,
-            BaseLeaveList = [new DiffLeafModel { Name = "BaseList1", Value = 2.2 }],
-            BaseLeaveArray = [new DiffLeafModel { Name = "BaseArray1", Value = 3.3 }],
-            BaseNameX = "BaseX",
-            BaseValueX = 100.0,
+            BaseValue = 1.5,
+            BaseLeaf = new DiffLeafModel { Name = "BaseLeaf", Value = 2.5, NameX = "Ignore1", ValueX = 99 },
+            BaseLeafNull = new DiffLeafModel { Name = "BaseLeafNull", Value = 3.5 },
+            BaseLeafList = [new DiffLeafModel { Name = "BaseList1", Value = 4.5 }],
+            BaseLeafArray = [new DiffLeafModel { Name = "BaseArr1", Value = 5.5 }],
+            BaseNameX = "BaseIgnore",
+            BaseValueX = 111,
 
-            // MainModel Properties
+            // Value
             Name = "Main",
             NullableName = "NullableMain",
-            Value = 42.0,
-            NullableValue = 84.0,
-            Leaf = new DiffLeafModel { Name = "Leaf1", Value = 5.5, NameX = "IgnoreLeaf", ValueX = 88 },
-            NullableLeaf = new DiffLeafModel { Name = "NullableLeaf1", Value = 6.6 },
+            Value = 10.0,
+            NullableValue = 20.0,
+            ValueArray = [1.0, 2.0],
+            ValueNullableArray = [3.0, 4.0],
+            NullableValueArray = [5.0, null],
+            NullableValueNullableArray = [null, 6.0],
+            ValueList = [7.0, 8.0],
+            ValueNullableList = [9.0, 10.0],
+            NullableValueList = [11.0, null],
+            NullableValueNullableList = [null, 12.0],
 
-            LeaveArray = [new DiffLeafModel { Name = "Arr1", Value = 7.7 }],
-            LeaveNullableArray = [new DiffLeafModel { Name = "NullArr1", Value = 8.8 }],
-            NullableLeaveArray = [null, new DiffLeafModel { Name = "ArrNullItem", Value = 9.9 }],
-            NullableLeaveNullableArray = null,
+            // Reference
+            Leaf = new DiffLeafModel { Name = "Leaf", Value = 30.0, NameX = "Ignore2", ValueX = 88 },
+            NullableLeaf = new DiffLeafModel { Name = "NullableLeaf", Value = 40.0 },
+            LeafArray = [new DiffLeafModel { Name = "LeafArr1", Value = 50.0 }],
+            LeafNullableArray = [new DiffLeafModel { Name = "LeafNullArr1", Value = 60.0 }],
+            NullableLeafArray = [new DiffLeafModel { Name = "NullLeafArr1", Value = 70.0 }, null],
+            NullableLeafNullableArray = [null, new DiffLeafModel { Name = "NullLeafNullArr1", Value = 80.0 }],
+            LeafList = [new DiffLeafModel { Name = "LeafList1", Value = 90.0 }],
+            LeafNullableList = [new DiffLeafModel { Name = "LeafNullList1", Value = 100.0 }],
+            NullableLeafList = [new DiffLeafModel { Name = "NullLeafList1", Value = 110.0 }, null],
+            NullableLeafNullableList = [null, new DiffLeafModel { Name = "NullLeafNullList1", Value = 120.0 }],
 
-            LeaveList = [new DiffLeafModel { Name = "List1", Value = 11.1 }],
-            LeaveNullableList = null,
-            NullableLeaveList = [new DiffLeafModel { Name = "ListNullItem", Value = 12.2 }, null],
-            NullableLeaveNullableList = [null],
-
-            // Ignored Properties
-            NameX = "IgnoreMe",
-            ValueX = 999.9
+            // Ignore
+            NameX = "MainIgnore",
+            ValueX = 222
         };
     }
 
     [TestMethod]
-    public void DeepDiff_IdenticalObjects_ReturnsNoDifferences()
+    public void DeepDiff_SameReference_ReturnsNoDifferences()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var model = CreatePopulatedModel();
 
-        // Act
-        // TODO: Aufruf an deine generierte Methode anpassen (z.B. model1.DeepDiff(model2))
-        var diffs = model1.DeepDiff(model2);
+        var diffs = model.DeepDiff(model);
 
-        // Assert
-        Assert.IsNotNull(diffs);
-        Assert.IsEmpty(diffs, "Identische Objekte sollten keine Unterschiede liefern.");
+        Assert.AreEqual(0, diffs.Count);
     }
 
     [TestMethod]
-    public void DeepDiff_IgnoredPropertiesChanged_ReturnsNoDifferences()
+    public void DeepDiff_ComparedWithNull_ReturnsDifference()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var model = CreatePopulatedModel();
 
-        // Änderungen nur an [DeepDiffIgnore] Properties vornehmen
-        model2.NameX = "ChangedIgnoredName";
-        model2.ValueX = -1.0;
-        model2.Leaf.NameX = "ChangedLeafIgnoredName";
-        model2.Leaf.ValueX = -2.0;
+        var diffs = model.DeepDiff(null);
 
-        // Act
-        var diffs = model1.DeepDiff(model2);
-
-        // Assert
-        Assert.IsEmpty(diffs, "Mit [DeepDiffIgnore] markierte Properties müssen ignoriert werden.");
+        Assert.IsTrue(diffs.Count > 0);
     }
 
     [TestMethod]
-    public void DeepDiff_BaseClassPropertiesChanged_DetectsDifferences()
+    public void DeepDiff_DefaultInstances_ReturnsNoDifferences()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var a = new DiffMainModel();
+        var b = new DiffMainModel();
 
-        model2.BaseName = "ModifiedBase";
-        model2.BaseValue = 99.9;
-        model2.BaseLeaf.Name = "ModifiedBaseLeaf";
-        model2.BaseLeafNull = new DiffLeafModel { Name = "NowNotNull", Value = 1.0 };
+        var diffs = a.DeepDiff(b);
 
-        // Act
-        var diffs = model1.DeepDiff(model2);
-
-        // Assert
-        Assert.HasCount(4, diffs);
-        // Optional: Prüfen der Property-Namen/Pfade je nach Rückgabestruktur
-        // Assert.IsTrue(diffs.Any(d => d.PropertyName == nameof(DiffMainModel.BaseName)));
+        Assert.AreEqual(0, diffs.Count);
     }
 
     [TestMethod]
-    public void DeepDiff_PrimitiveAndNullablePropertiesChanged_DetectsDifferences()
+    public void DeepDiff_DeepCopiedInstance_ReturnsNoDifferences()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var original = CreatePopulatedModel();
+        var copy = original.DeepCopy();
 
-        model2.Name = "NewName";
-        model2.NullableName = null;
-        model2.Value = 0.0;
-        model2.NullableValue = 123.45;
+        var diffs = original.DeepDiff(copy);
 
-        // Act
-        var diffs = model1.DeepDiff(model2);
-
-        // Assert
-        Assert.HasCount(4, diffs);
+        Assert.AreEqual(0, diffs.Count);
     }
 
     [TestMethod]
-    public void DeepDiff_NestedLeafObjectsChanged_DetectsDifferences()
+    public void DeepDiff_IgnoredPropertiesDiffer_ReturnsNoDifferences()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var original = CreatePopulatedModel();
+        var copy = original.DeepCopy();
 
-        model2.Leaf.Value = 555.5;
-        model2.NullableLeaf = null; // War vorher instanziiert
+        copy.BaseNameX = "ChangedBaseIgnore";
+        copy.BaseValueX = -999;
+        copy.NameX = "ChangedMainIgnore";
+        copy.ValueX = -888;
+        copy.Leaf.NameX = "ChangedLeafIgnore";
+        copy.Leaf.ValueX = -777;
+        copy.BaseLeaf.NameX = "ChangedBaseLeafIgnore";
+        copy.BaseLeaf.ValueX = -666;
 
-        // Act
-        var diffs = model1.DeepDiff(model2);
+        var diffs = original.DeepDiff(copy);
 
-        // Assert
-        Assert.HasCount(2, diffs);
+        Assert.AreEqual(0, diffs.Count);
     }
 
     [TestMethod]
-    public void DeepDiff_ArraysChanged_DetectsDifferences()
+    public void DeepDiff_NullablePropertiesAreNull_ReturnsNoDifferences()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var a = new DiffMainModel
+        {
+            BaseLeafNull = null,
+            NullableName = null,
+            NullableValue = null,
+            ValueNullableArray = null,
+            NullableValueNullableArray = null,
+            ValueNullableList = null,
+            NullableValueNullableList = null,
+            NullableLeaf = null,
+            LeafNullableArray = null,
+            NullableLeafNullableArray = null,
+            LeafNullableList = null,
+            NullableLeafNullableList = null
+        };
+        var b = a.DeepCopy();
 
-        // 1. Wert innerhalb eines Array-Elements ändern
-        model2.LeaveArray[0].Name = "ChangedArr1";
+        var diffs = a.DeepDiff(b);
 
-        // 2. Nullable Array von Instanz auf null setzen
-        model2.LeaveNullableArray = null;
-
-        // 3. Element in Array mit null-Werten austauschen
-        model2.NullableLeaveArray[0] = new DiffLeafModel { Name = "WasNull", Value = 1.0 };
-
-        // 4. Nullable Array von null auf leeres Array setzen
-        model2.NullableLeaveNullableArray = [];
-
-        // Act
-        var diffs = model1.DeepDiff(model2);
-
-        // Assert
-        Assert.HasCount(4, diffs);
+        Assert.AreEqual(0, diffs.Count);
     }
 
     [TestMethod]
-    public void DeepDiff_ListsChanged_DetectsDifferences()
+    public void DeepDiff_OneNullablePropertyIsNullAndOtherIsNot_ReturnsDifference()
     {
-        // Arrange
-        var model1 = CreateSampleModel();
-        var model2 = CreateSampleModel();
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
+        b.NullableLeaf = null;
 
-        // 1. Neues Element hinzufügen (unterschiedliche Listenlänge)
-        model2.LeaveList.Add(new DiffLeafModel { Name = "AddedItem", Value = 20.0 });
+        var diffs = a.DeepDiff(b);
 
-        // 2. Nullable Liste von null auf befüllt ändern
-        model2.LeaveNullableList = [new DiffLeafModel { Name = "NewList", Value = 30.0 }];
+        Assert.AreEqual(1, diffs.Count);
+    }
 
-        // 3. Bestehendes Element auf null setzen
-        model2.NullableLeaveList[0] = null;
+    [TestMethod]
+    public void DeepDiff_NullableCollectionVsEmptyCollection_ReturnsDifference()
+    {
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
 
-        // 4. Null-Element in Liste durch Objekt ersetzen
-        model2.NullableLeaveNullableList![0] = new DiffLeafModel { Name = "ReplacedNull", Value = 40.0 };
+        a.ValueNullableList = null;
+        b.ValueNullableList = [];
 
-        // Act
-        var diffs = model1.DeepDiff(model2);
+        var diffs = a.DeepDiff(b);
 
-        // Assert
-        Assert.HasCount(4, diffs);
+        Assert.AreEqual(1, diffs.Count);
+    }
+
+    [TestMethod]
+    public void DeepDiff_CollectionWithNullElementDiffers_ReturnsDifference()
+    {
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
+
+        a.NullableLeafList = [new DiffLeafModel { Name = "X", Value = 1 }, null];
+        b.NullableLeafList = [new DiffLeafModel { Name = "X", Value = 1 }, new DiffLeafModel { Name = "Y", Value = 2 }];
+
+        var diffs = a.DeepDiff(b);
+
+        Assert.AreEqual(1, diffs.Count);
+    }
+
+    [TestMethod]
+    public void DeepDiff_CollectionLengthDiffers_ReturnsDifference()
+    {
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
+
+        b.ValueArray = [1.0, 2.0, 3.0];
+
+        var diffs = a.DeepDiff(b);
+
+        Assert.IsTrue(diffs.Count > 0);
+    }
+
+    [TestMethod]
+    public void DeepDiff_ValueAndBasePropertiesDiffer_ReturnsExpectedDifferenceCount()
+    {
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
+
+        b.BaseName = "ChangedBase";
+        b.Name = "ChangedMain";
+        b.Leaf.Value = 999.0;
+
+        var diffs = a.DeepDiff(b);
+
+        Assert.AreEqual(3, diffs.Count);
+    }
+
+    [TestMethod]
+    public void DeepDiff_NestedLeafInListDiffers_ReturnsDifference()
+    {
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
+        b.LeafList[0].Name = "ModifiedInList";
+
+        var diffs = a.DeepDiff(b);
+
+        Assert.AreEqual(1, diffs.Count);
+    }
+
+    [TestMethod]
+    public void DeepDiff_CalledViaBaseClassReference_DetectsDerivedDifferences()
+    {
+        var a = CreatePopulatedModel();
+        var b = a.DeepCopy();
+        b.Name = "ChangedDerivedName";
+
+        DiffBaseModel baseA = a;
+        DiffBaseModel baseB = b;
+
+        var diffs = baseA.DeepDiff(baseB);
+
+        Assert.AreEqual(1, diffs.Count);
+    }
+
+    [TestMethod]
+    public void DeepDiff_BaseInstanceComparedWithDerivedInstance_ReturnsDifference()
+    {
+        var derived = new DiffMainModel { BaseName = "Same", BaseValue = 1.0 };
+        var baseOnly = new DiffBaseModel { BaseName = "Same", BaseValue = 1.0 };
+
+        var diffs = baseOnly.DeepDiff(derived);
+
+        Assert.IsTrue(diffs.Count > 0);
     }
 }
