@@ -3,7 +3,7 @@
 namespace DeepExtensionsGeneratorNullableDisabledUnitTests.DeepReset;
 
 [TestClass]
-public class DeepResetTests
+public class DeepResetNoNullableTests
 {
     [TestMethod]
     public void DeepReset_ResetsAllPropertiesAndRespectsAttributes()

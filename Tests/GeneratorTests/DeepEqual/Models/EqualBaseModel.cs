@@ -1,6 +1,6 @@
 ﻿using DeepExtensions;
 
-namespace DeepExtensionsGeneratorUnitTests.DeepEqual.Models;
+namespace GeneratorTests.DeepEqual.Models;
 
 public partial class EqualBaseModel
 {
