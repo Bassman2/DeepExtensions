@@ -69,16 +69,16 @@ public class DeepResetTests
             },
 
             // Main Reference Arrays
-            LeaveArray = [new ResetLeafModel { Name = "Arr1" }],
-            LeaveNullableArray = [new ResetLeafModel { Name = "Arr2" }],
-            NullableLeaveArray = [new ResetLeafModel { Name = "Arr3" }, null],
-            NullableLeaveNullableArray = [new ResetLeafModel { Name = "Arr4" }, null],
+            LeafArray = [new ResetLeafModel { Name = "Arr1" }],
+            LeafNullableArray = [new ResetLeafModel { Name = "Arr2" }],
+            NullableLeafArray = [new ResetLeafModel { Name = "Arr3" }, null],
+            NullableLeafNullableArray = [new ResetLeafModel { Name = "Arr4" }, null],
 
             // Main Reference Lists
-            LeaveList = [new ResetLeafModel { Name = "List1" }],
-            LeaveNullableList = [new ResetLeafModel { Name = "List2" }],
-            NullableLeaveList = [new ResetLeafModel { Name = "List3" }, null],
-            NullableLeaveNullableList = [new ResetLeafModel { Name = "List4" }, null],
+            LeafList = [new ResetLeafModel { Name = "List1" }],
+            LeafNullableList = [new ResetLeafModel { Name = "List2" }],
+            NullableLeafList = [new ResetLeafModel { Name = "List3" }, null],
+            NullableLeafNullableList = [new ResetLeafModel { Name = "List4" }, null],
 
             // Ignored properties
             NameX = "KeepMainName",
@@ -151,16 +151,16 @@ public class DeepResetTests
         Assert.AreEqual(88.8, model.NullableLeaf.ValueX);
 
         // Assert - Main Reference Arrays (non-nullable => [], nullable => null)
-        Assert.IsEmpty(model.LeaveArray);
-        Assert.IsNull(model.LeaveNullableArray);
-        Assert.IsEmpty(model.NullableLeaveArray);
-        Assert.IsNull(model.NullableLeaveNullableArray);
+        Assert.IsEmpty(model.LeafArray);
+        Assert.IsNull(model.LeafNullableArray);
+        Assert.IsEmpty(model.NullableLeafArray);
+        Assert.IsNull(model.NullableLeafNullableArray);
 
         // Assert - Main Reference Lists (non-nullable => Clear(), nullable => null)
-        Assert.IsEmpty(model.LeaveList);
-        Assert.IsNull(model.LeaveNullableList);
-        Assert.IsEmpty(model.NullableLeaveList);
-        Assert.IsNull(model.NullableLeaveNullableList);
+        Assert.IsEmpty(model.LeafList);
+        Assert.IsNull(model.LeafNullableList);
+        Assert.IsEmpty(model.NullableLeafList);
+        Assert.IsNull(model.NullableLeafNullableList);
 
         // Assert - Ignored properties remain untouched
         Assert.AreEqual("KeepMainName", model.NameX);
@@ -186,10 +186,10 @@ public class DeepResetTests
             ValueNullableList = null,
             NullableValueNullableList = null,
             NullableLeaf = null,
-            LeaveNullableArray = null,
-            NullableLeaveNullableArray = null,
-            LeaveNullableList = null,
-            NullableLeaveNullableList = null,
+            LeafNullableArray = null,
+            NullableLeafNullableArray = null,
+            LeafNullableList = null,
+            NullableLeafNullableList = null,
             DefaultValueArray = null
         };
 
@@ -201,8 +201,8 @@ public class DeepResetTests
         Assert.IsNull(model.NullableLeaf);
         Assert.IsNull(model.ValueNullableArray);
         Assert.IsNull(model.ValueNullableList);
-        Assert.IsNull(model.LeaveNullableArray);
-        Assert.IsNull(model.LeaveNullableList);
+        Assert.IsNull(model.LeafNullableArray);
+        Assert.IsNull(model.LeafNullableList);
         Assert.AreSequenceEqual(new[] { 4.6, 1.3, 4.7 }, model.DefaultValueArray);
     }
 

@@ -32,6 +32,9 @@ internal class DeepEqualFeature : DeepFeatureBase
 
     public override void CreateBody(StringBuilder sb, INamedTypeSymbol cl, string className, bool hasLocalBaseClass)
     {
+        //var modifier = hasLocalBaseClass ? " override" : (cl.IsSealed ? "" : " virtual");
+        var modifier = cl.IsSealed ? "" : " virtual";
+
         using var _ = new Region(sb, FeatureName);
         sb.AppendLine(
             $$"""
@@ -41,37 +44,53 @@ internal class DeepEqualFeature : DeepFeatureBase
                 public bool IsDeepEqual({{cl.Name}}? other, HashSet<ReferencePair>? visited)
                 {
                     if (ReferenceEquals(this, other)) return true;
-                    if (other is null) return false;
+                    if (other is null || other.GetType() != GetType()) return false;
 
                     if (visited is not null && !visited.Add(new ReferencePair(this, other)))
                         return true;
 
                     return IsDeepEqualCore(other, visited);
                 }
-
-                protected bool IsDeepEqualCore({{cl.Name}}? other, HashSet<ReferencePair>? visited)
-                {           
-                    return 
-                        other is not null &&
+                
             """);
+
+        if (hasLocalBaseClass && cl.BaseType is not null)
+        {
+            var baseClassName = cl.BaseType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+            sb.AppendLine(
+                $$"""
+                protected override bool IsDeepEqualCore({{baseClassName}}? other, HashSet<ReferencePair>? visited)
+                    => other is {{className}} typedOther && IsDeepEqualCore(typedOther, visited);
+
+            """);
+        }
+
+        sb.AppendLine(
+       $$"""
+            protected{{modifier}} bool IsDeepEqualCore({{className}}? other, HashSet<ReferencePair>? visited)
+            {           
+                return 
+                    other is not null &&
+        """);
 
         if (hasLocalBaseClass)
         {
-            sb.AppendLine($"            base.IsDeepEqualCore(other, visited) &&");
+            sb.AppendLine("            base.IsDeepEqualCore(other, visited) &&");
         }
 
         foreach (var p in LoopOverProperties(cl, deepEqualIgnoreAttribute))
         {
             sb.Append("            ");
-            sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
+            sb.AppendLine(p.PropType switch
             {
-                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                (PropertyTypeCategory.ValueArray, _)        /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}) &&",
-                (PropertyTypeCategory.ValueList, _)         /**/ => $"{p.PropName}.SequenceEqual(other.{p.PropName}) &&",
-                (PropertyTypeCategory.Reference, false)     /**/ => $"{p.PropName}.IsDeepEqual(other.{p.PropName}) &&",
-                (PropertyTypeCategory.Reference, true)      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName})) &&",
-                (PropertyTypeCategory.Value, _)             /**/ => $"{p.PropName} == other.{p.PropName} &&",
+                PropertyTypeCategory.Value          /**/ => $"{p.PropName} == other.{p.PropName} &&",
+                PropertyTypeCategory.ValueArray     /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : other.{p.PropName} is not null && {p.PropName}.SequenceEqual(other.{p.PropName})) &&",
+                PropertyTypeCategory.ValueList      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : other.{p.PropName} is not null && {p.PropName}.SequenceEqual(other.{p.PropName})) &&",
+                
+                PropertyTypeCategory.Reference      /**/ => $"({p.PropName} is null ? other.{p.PropName} is null : {p.PropName}.IsDeepEqual(other.{p.PropName}, visited)) &&",
+                PropertyTypeCategory.ReferenceArray /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}, visited) &&",
+                PropertyTypeCategory.ReferenceList  /**/ => $"DeepComparer.CompareItems({p.PropName}, other.{p.PropName}, visited) &&",
+                
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }

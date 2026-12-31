@@ -19,9 +19,9 @@ public partial class ResetMainModel : ResetBaseModel
 
     public ResetLeafModel Leaf { get; set; } = new ResetLeafModel();
 
-    public ResetLeafModel[] LeaveArray { get; set; } = [];
+    public ResetLeafModel[] LeafArray { get; set; } = [];
     
-    public List<ResetLeafModel> LeaveList { get; set; } = [];
+    public List<ResetLeafModel> LeafList { get; set; } = [];
 
     [DeepResetIgnore]
     public string NameX { get; set; } = "";
