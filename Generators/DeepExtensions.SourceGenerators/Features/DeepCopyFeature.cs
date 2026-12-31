@@ -72,13 +72,18 @@ internal class DeepCopyFeature : DeepFeatureBase
             sb.AppendLine((p.PropType, p.IsPropertyNullable) switch
             {
                 (PropertyTypeCategory.Value, _)             /**/ => $"target.{p.PropName} = this.{p.PropName};",
-                (PropertyTypeCategory.ValueArray, _)        /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null : [.. this.{p.PropName}];",
-                (PropertyTypeCategory.ValueList, _)         /**/ => $"target.{p.PropName} = [.. this.{p.PropName}];",
+                (PropertyTypeCategory.ValueArray, false)    /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null! : [.. this.{p.PropName}];",
+                (PropertyTypeCategory.ValueArray, true)     /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null : [.. this.{p.PropName}];",
+                (PropertyTypeCategory.ValueList, false)     /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null! : [.. this.{p.PropName}];",
+                (PropertyTypeCategory.ValueList, true)      /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null : [.. this.{p.PropName}];",
 
-                (PropertyTypeCategory.Reference, false)     /**/ => $"target.{p.PropName} = this.{p.PropName}.DeepCopy(visited);",
+                (PropertyTypeCategory.Reference, false)     /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited)!;",
                 (PropertyTypeCategory.Reference, true)      /**/ => $"target.{p.PropName} = this.{p.PropName}?.DeepCopy(visited);",
-                (PropertyTypeCategory.ReferenceArray, _)    /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited);",
-                (PropertyTypeCategory.ReferenceList, _)     /**/ => $"target.{p.PropName} = this.{p.PropName} is null ? null : [.. DeepComparer.CopyItems(this.{p.PropName}, visited)];",
+                (PropertyTypeCategory.ReferenceArray, false)/**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited)!;",
+                (PropertyTypeCategory.ReferenceArray, true) /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited);",
+                (PropertyTypeCategory.ReferenceList, false) /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited)!;",
+                (PropertyTypeCategory.ReferenceList, true)  /**/ => $"target.{p.PropName} = DeepComparer.CopyItems(this.{p.PropName}, visited);",
+
                 _ => $"#warning Unknown type for property {p.PropName}, manual handling may be required."
             });
         }
